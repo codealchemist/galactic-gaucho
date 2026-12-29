@@ -60,7 +60,7 @@ v6 story: As a player, I want to share a link or a code, so that friends land in
 Acceptance criteria (v6 Story 5.3):
 - Each room shows its 6-character code and a link such as `/r/K7QF3M`, with a copy button.
 - A share button opens the system share sheet (Web Share API) with the room link where the browser supports it, and copies the link where it doesn't (added 2026-12-29, Bert's choice).
-- Room links show a good preview when shared in WhatsApp and other apps: Open Graph tags (and Twitter card tags) in the page served for `/r/<code>`, with a 1200x630 image of the game and a title and description in Spanish and English, since link previews don't run JavaScript (added 2026-12-29, Bert's choice).
+- Room links show a good preview when shared in WhatsApp and other apps: Open Graph tags (and Twitter card tags) in the page served for `/r/<code>`, with a 1200x630 image of the game (the still of story 1.1's welcome scene) and a title and description in Spanish and English, since link previews don't run JavaScript (added 2026-12-29, Bert's choice).
 - Opening the link goes straight to the lobby (asking for a name first if needed); a code field on the main menu does the same.
 - Rooms are private by default; there is no public room list.
 - A full or finished room shows a clear message.

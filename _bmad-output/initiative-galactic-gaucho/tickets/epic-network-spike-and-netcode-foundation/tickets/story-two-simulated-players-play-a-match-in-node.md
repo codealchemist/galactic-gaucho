@@ -11,7 +11,7 @@ context:
   - _bmad-output/initiative-galactic-gaucho/gdd/gdd.md
 after: []
 refined: true
-hitl: false
+hitl: true
 risk: medium
 ---
 
@@ -25,7 +25,8 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 - **Simulation:** the framework-free `sim` package steps a `World` of plain component arrays at 60 Hz, with Rapier capsules moving on a flat test plane and every number read from `balance.json`.
 - **Protocol:** the `Transport` interface, binary input and snapshot codecs, JSON event codecs, snapshot deltas and the network simulator.
 - **Proof:** a Node test where clients predict their own player and reconcile with host snapshots under latency and loss.
-- **Welcome screen:** a minimal Preact page with the game title, a short line in Spanish or English and a language switch, plus a key-art slot that shows a placeholder image until the real art exists. It is the first build Bert can deploy, so he sets up Netlify after this story.
+- **Welcome screen:** a minimal Preact page with the game title, a short line in Spanish or English and a language switch over a live low-poly Three.js scene: the pampa at sunset with a flying saucer, original art in the game's style. A still of the scene is the fallback when WebGL is missing or the player prefers reduced motion, and the base for the link preview image. It is the first build Bert can deploy, so he sets up Netlify after this story.
+- **Assets:** the scene uses only free-license low-poly packs that allow commercial use and modification, each listed with its licence in `docs/assets.md`; Bert approves that short list before anything is imported.
 
 ## Requirements
 
@@ -40,9 +41,12 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 - **R19 — Version check:** IF a client handshake carries a different protocol version, THEN the host shall refuse that client with a reload event.
 - **R5 — Catalogs:** The web app shall load `es` and `en` i18next catalogs.
 - **R5 — Literal strings:** IF a literal user-facing string appears in `apps/web/src/ui`, THEN lint shall fail.
-- **R31 — Welcome screen:** WHEN the web app opens, it shall show a welcome screen with the game title, a short line of text and a key-art image.
+- **R31 — Welcome screen:** WHEN the web app opens, it shall show a welcome screen with the game title and a short line of text over a live low-poly 3D scene of the pampa at sunset with a flying saucer.
 - **R31 — Language switch:** WHEN the player picks Spanish or English on the welcome screen, the web app shall show that screen's text in the picked language.
-- **R31 — Art slot:** The welcome screen shall load its key art from one image file under `apps/web/public/`, so a placeholder can be swapped for the final art without a code change.
+- **R31 — Still fallback:** IF WebGL is unavailable or the player prefers reduced motion, THEN the welcome screen shall show a still image of the same scene instead.
+- **R31 — Preview image:** The repository shall include a script that renders a 1200x630 still of the scene to `apps/web/public/`, for the link preview image.
+- **R31 — Licensed assets:** IF an imported asset has no licence entry in `docs/assets.md`, THEN the build shall fail.
+- **R31 — Scene stays in the web app:** IF the welcome scene's code is imported by `sim` or `net`, THEN lint shall fail.
 - **R31 — Deployable build:** The repository shall include a `netlify.toml` whose build command produces the static site in its publish folder from a clean clone.
 
 ## Invariants & Boundaries
@@ -60,7 +64,9 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 | R20 | Every message type, and a 6-player snapshot | Round trip equal; every message under 1,200 bytes | Vitest round-trip tests |
 | R19 | Client handshake with an older protocol version | Refused with a reload event | Negative Vitest |
 | R5 | A literal string in a Preact component under `apps/web/src/ui` | Lint error | Negative lint test |
-| R31 | Build with the `netlify.toml` command from a clean clone, then serve the publish folder | The welcome screen shows the title, the text and the placeholder art; the switch changes the text between Spanish and English | Playwright against the built site |
+| R31 | Build with the `netlify.toml` command from a clean clone, then serve the publish folder | The welcome screen shows the title and text over the live scene; the switch changes the text between Spanish and English | Playwright against the built site |
+| R31 | The same page with WebGL off and with reduced motion | The still image shows instead of the live scene | Playwright |
+| R31 | Run the preview script; add an asset with no licence entry | A 1200x630 image is written; the build fails on the unlicensed asset | Script run and negative build test |
 
 Verify: npm test runs a host and two clients over the network-simulator Transport at 100 ms latency and 2% loss for 600 ticks, and each client's predicted player matches the host within one tick.
 
@@ -73,5 +79,7 @@ Verify: npm test runs a host and two clients over the network-simulator Transpor
 ## Notes
 
 - Decision: 2026-12-29, Bert chose on a call to add a minimal welcome screen and a deployable build to this story, so he can set up Netlify before story 5. The key art is still to be decided; the screen ships with a placeholder.
+- Decision: 2026-12-29, Bert chose on a call that the welcome screen's art is a live low-poly Three.js scene (the pampa at sunset with a flying saucer), built from free-license packs in the game's style, with a still of it as the link preview image. Original art only. This replaces the placeholder image. Bert approving the packs makes this story need him (hitl).
+- Story 6.1's full licence review still comes later; this story only uses the short list Bert approves here.
 - Prerequisite for story 5: this story's web app is the first build that can be deployed; once it is merged, Bert sets up the Netlify site (his decision, 2026-12-29).
 - Merged from v6 stories 1.1, 1.2 and 1.3 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.

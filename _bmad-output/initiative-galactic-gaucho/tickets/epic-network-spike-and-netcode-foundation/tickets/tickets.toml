@@ -1,198 +1,66 @@
-# Stories in build order, migrated from the v6 epics.md (archive-v6/epics.md).
-# `id` is the v6 story number; `v6_key` keeps the v6 key for search.
+# Epic 1 stories in build order. Re-sliced on 2026-12-29 into 4 vertical stories (Bert's choice):
+# entries 2, 3 and 4 merged into 1 and 5, entry 8 split between 5 and 6. Their ids are not reused.
+next_id = 9
 
 [[entry]]
 id = 1
 type = "story"
-title = "Repository and workspace setup"
-description = """
-The repository has the npm workspace layout from the architecture, with strict TypeScript, Vite with Preact, Vitest, Playwright, i18next and the dependency lint rule, and it runs from a clean clone.
-
-v6 story: As a developer, I want the repository laid out as the architecture describes, so that every later story lands in the right place.
-
-Acceptance criteria (v6 Story 1.1):
-- npm workspaces with `apps/web`, `packages/sim`, `packages/net`, `packages/shared` and `netlify/functions`, matching the repository layout in the architecture.
-- TypeScript strict mode, Vite with `@preact/preset-vite`, Vitest and Playwright installed at the versions pinned in the architecture.
-- A lint rule enforces the dependency rule (`sim` imports only `shared` and Rapier; `net` only `shared`; Functions only `shared`); a test import that breaks it fails lint.
-- i18next set up with empty `es` and `en` catalogs; a lint rule or test rejects literal user-facing strings in `apps/web/src/ui`.
-- `netlify.toml` builds the web app and the Functions; `npm run dev`, `npm test` and `npm run e2e` work from a clean clone.
-- A short `README.md` explains setup and the scripts.
-"""
-verify = "From a clean clone, npm run dev, npm test and npm run e2e work, and an import that breaks the dependency rule fails lint."
-covers = ["R5", "R7"]
+title = "Two simulated players play a match in Node through the shared simulation and protocol"
+description = "The repository's workspace, the shared simulation and the network protocol exist, and a host and two clients play a match in Node over a simulated network."
+verify = "npm test runs a host and two clients over the network-simulator Transport at 100 ms latency and 2% loss for 600 ticks, and each client's predicted player matches the host within one tick."
+covers = ["R5", "R7", "R12", "R13", "R19", "R20"]
+invariants = ["C4", "C5", "C7", "C9"]
+context = ["_bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md", "_bmad-output/initiative-galactic-gaucho/gdd/gdd.md"]
 after = []
 hitl = false
-risk = "low"
+risk = "medium"
 refine = true
 v6_key = "1-1-repository-and-workspace-setup"
 
 [[entry]]
-id = 2
-type = "story"
-title = "Minimal simulation world and fixed-step loop"
-description = """
-A framework-free simulation core steps a World of plain component arrays at a fixed 60 Hz, with Rapier capsules, a seeded RNG and balance.json.
-
-v6 story: As a developer, I want a framework-free simulation core, so that the host worker, the client and Node tests run the same rules.
-
-Acceptance criteria (v6 Story 1.2):
-- `World` with plain component arrays (transform, velocity, side, health, owner) indexed by entity id, as decided.
-- Fixed 60 Hz step with an accumulator; a seeded RNG and tick time; no `Math.random` or `Date.now` in `sim` (enforced by lint).
-- Rapier world per `World`; players as kinematic capsules that move on a flat test plane from input commands.
-- `balance.json` loaded and versioned; movement speed read from it.
-- Vitest: running the same inputs twice from the same seed produces the same state after 600 ticks.
-"""
-verify = "A Vitest run of the same inputs from the same seed gives the same state after 600 ticks."
-covers = ["R7"]
-after = [1]
-hitl = false
-risk = "low"
-refine = true
-v6_key = "1-2-minimal-simulation-world-and-fixed-step-loop"
-
-[[entry]]
-id = 3
-type = "story"
-title = "Protocol codecs and Transport interface"
-description = """
-Every network message has one encoder, one decoder and a round-trip test behind a Transport interface, with binary inputs and snapshots, JSON events and a network simulator.
-
-v6 story: As a developer, I want every network message defined once with an encoder, a decoder and a test, so that host and clients always agree.
-
-Acceptance criteria (v6 Story 1.3):
-- `Transport` interface in `packages/net` (send unreliable, send reliable, on message, on close).
-- Binary `Input` (with the last 3 inputs redundantly) and `Snapshot` codecs using `DataView` and quantized positions and angles; JSON codecs for reliable events, as decided.
-- Every message stays under 1,200 bytes; a test fails if a 6-player snapshot exceeds it.
-- Snapshot deltas against the client's last acknowledged snapshot; `FullState` chunked under the size limit.
-- A protocol version in the handshake; a mismatch is refused with a "please reload" event.
-- A network simulator `Transport` wrapper adding latency, jitter and loss, available in development builds.
-- Round-trip tests for every message.
-"""
-verify = "Round-trip tests pass for every message and a 6-player snapshot stays under 1,200 bytes."
-covers = ["R1", "R7"]
-after = [1]
-hitl = false
-risk = "low"
-refine = true
-v6_key = "1-3-protocol-codecs-and-transport-interface"
-
-[[entry]]
-id = 4
-type = "story"
-title = "Room and signaling Functions"
-description = """
-Netlify Functions create and join rooms, relay SDP signaling through Blobs and mint TURN credentials, with zod validation, request caps and per-deploy-context keys.
-
-v6 story: As a player, I want to create a room and let others connect to me through Netlify, so that no game server is needed.
-
-Acceptance criteria (v6 Story 1.4):
-- `rooms` Function: create (6-character code without look-alike characters, written with `onlyIfNew`), join, leave and read, with updates by compare-and-swap (`onlyIfMatch`).
-- `signal` Function: post and poll one SDP per key under `signal/<code>/<from>-<to>/<offer|answer>/<seq>`.
-- `turn` Function: mints short-lived TURN credentials from environment variables; no secret reaches the client bundle.
-- Every input validated with zod schemas from `packages/shared`; errors return `{ error: { code, message } }`.
-- Per-player and per-IP request caps in the Functions' code, as decided; a test shows a request over the cap is refused.
-- Every Blobs call uses strong consistency and the region; keys get a per-deploy-context prefix so deploy previews never touch production data, as decided.
-- Local tests with the Netlify CLI cover create, join, a code collision and signaling.
-"""
-verify = "Netlify CLI tests cover room create, join, a code collision, signaling and a request over the cap being refused."
-covers = ["R1", "R4", "R6"]
-after = [1]
-hitl = false
-risk = "medium"
-refine = true
-v6_key = "1-4-room-and-signaling-functions"
-
-[[entry]]
 id = 5
 type = "story"
-title = "Host worker and WebRTC star"
-description = """
-The room creator's browser runs the match in a Web Worker while other players connect to it over a WebRTC star with state and events channels, prediction and interpolation.
-
-v6 story: As the room creator, I want my browser to run the match in a Web Worker while others connect to me, so that we can play without a server.
-
-Acceptance criteria (v6 Story 1.5):
-- The host page starts `host.worker.ts`, which steps the sim at 60 Hz on its own loop; the main thread only relays DataChannel messages to and from the worker.
-- Clients connect with non-trickle ICE through the `signal` Function (candidate gathering capped at about 2 s, polling every 0.5 to 1 s) using public STUN and the minted TURN credentials.
-- Each client gets two DataChannels: `state` (`ordered: false`, `maxRetransmits: 0`) and `events` (reliable, ordered).
-- Clients send inputs at 60 Hz and receive snapshots at 30 Hz; the local capsule is predicted and reconciled; remote capsules are interpolated about 100 ms behind.
-- Late joiners receive a `FullState` and appear in play.
-- The host also plays, rendering its own view from the worker's state.
-"""
-verify = "A host page and a second page connect through the signal Function and both see each other's capsule move, with a late joiner receiving a FullState."
-covers = ["R1"]
-after = [2, 3, 4]
-hitl = false
+title = "Two browsers play together over WebRTC through Netlify signaling"
+description = "A player creates a room and a second player joins it by code from another browser; both play together over WebRTC, with the host simulation in the creator's browser and TURN for players who can't connect directly."
+verify = "On a deploy preview, one browser creates a room, a second joins by code, both see each other's capsule move, a third joins late, and a relay-only run connects through TURN."
+covers = ["R1", "R4", "R6", "R9", "R10", "R11", "R14", "R18"]
+invariants = ["C2", "C8", "C9"]
+context = ["_bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md", "_bmad-output/initiative-galactic-gaucho/gdd/gdd.md"]
+after = [1]
+hitl = true
 risk = "high"
 refine = true
 v6_key = "1-5-host-worker-and-webrtc-star"
+plan_checkpoint = true
 
 [[entry]]
 id = 6
 type = "story"
-title = "Six-player bot test, hidden host tab and spike report"
-description = """
-A measured 6-player bot test, including a hidden host tab, decides whether the browser-hosted model holds, written up in docs/network-spike.md with a go or no-go for Bert.
-
-v6 story: As Bert, I want measured proof that a browser host holds 6 players, including with its tab hidden, so that we know whether to keep this model.
-
-Acceptance criteria (v6 Story 1.6):
-- A Playwright test opens 1 host page and 5 bot pages (bots send scripted inputs) in Chrome, and repeats in Firefox; the match runs for 5 minutes.
-- The test measures host worker tick time, snapshot rate, snapshot size, round-trip time, bandwidth per client and host uplink.
-- The same test runs with the host tab hidden (and the window minimized where the browser allows it) and reports whether the snapshot rate stays at 30 Hz.
-- Runs with the network simulator at 100 ms latency and 2% loss show reconciliation keeping the local player stable.
-- Results go in `docs/network-spike.md` with a clear go or no-go and, if the hidden tab throttles, the fallback chosen (for example an audio keep-alive or a "keep this tab open" rule), for Bert to approve.
-"""
-verify = "The Playwright run of 1 host and 5 bots in Chrome and Firefox records tick time, snapshot rate and size, round-trip time and bandwidth, with and without the host tab hidden."
-covers = ["R2", "R8"]
+title = "Six players hold up, including with the host tab hidden, and the spike report decides go or no-go"
+description = "A measured test of 1 host and 5 bots shows whether a browser can host 6 players, including with its tab hidden, and the spike report gives Bert a go or no-go."
+verify = "The spike test runs 1 host and 5 bots for 5 minutes in Chrome and in Firefox, visible and hidden, and writes every measurement and a go or no-go line to docs/network-spike.md."
+covers = ["R2", "R8", "R13", "R15", "R21"]
+invariants = ["C9"]
+context = ["_bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md", "_bmad-output/initiative-galactic-gaucho/gdd/gdd.md"]
 after = [5]
 hitl = true
 risk = "high"
 refine = true
 v6_key = "1-6-six-player-bot-test-hidden-host-tab-and-spike-report"
+plan_checkpoint = true
 
 [[entry]]
 id = 7
 type = "story"
-title = "Host migration"
-description = """
-When the host leaves, a backup player that holds recent full state takes over and the match continues with at most 2 s lost.
-
-v6 story: As a player, I want the match to continue when the host leaves, so that one dropped player doesn't end the game for everyone.
-
-Acceptance criteria (v6 Story 1.7):
-- The host names a backup (lowest round-trip time) and records it in the room record.
-- The host sends the backup a `FullState` every 2 s plus every reliable event since.
-- When the host's channels close or stay silent for 3 s, the backup starts its own worker from that state, clients re-signal to it through Blobs, and play resumes with at most 2 s lost.
-- If the backup is also gone, the match ends and players return to the lobby with a message.
-- A Playwright test closes the host page mid-match and checks that the remaining pages keep playing.
-"""
-verify = "A Playwright test closes the host page mid-match and the remaining pages keep playing."
-covers = ["R3"]
+title = "The match continues when the host leaves"
+description = "When the host's browser drops, a backup player takes over and the others keep playing with at most 2 s lost."
+verify = "A Playwright test closes the host page mid-match and the other pages keep playing, and closing the host and the backup together returns everyone to the room screen with a message."
+covers = ["R3", "R16", "R17"]
+invariants = ["C9"]
+context = ["_bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md", "_bmad-output/initiative-galactic-gaucho/gdd/gdd.md"]
 after = [5]
 hitl = false
 risk = "high"
 refine = true
 v6_key = "1-7-host-migration"
-
-[[entry]]
-id = 8
-type = "story"
-title = "TURN fallback and debug overlay"
-description = """
-An F3 overlay shows link quality, and players behind strict networks connect through the TURN relay.
-
-v6 story: As a developer, I want to see link quality and know TURN works, so that players behind strict networks can still join.
-
-Acceptance criteria (v6 Story 1.8):
-- An F3 overlay shows FPS, round-trip time, packet loss, snapshot size, host tick time and whether the link uses TURN.
-- A test forces relay-only ICE and checks that a client connects and plays through TURN.
-- The spike report records the share of test connections that needed TURN and the Cloudflare TURN free-tier usage per match.
-"""
-verify = "A relay-only ICE test connects and plays through TURN, and the overlay shows the link as relayed."
-covers = ["R4", "R8"]
-after = [5]
-hitl = false
-risk = "medium"
-refine = true
-v6_key = "1-8-turn-fallback-and-debug-overlay"
+plan_checkpoint = true

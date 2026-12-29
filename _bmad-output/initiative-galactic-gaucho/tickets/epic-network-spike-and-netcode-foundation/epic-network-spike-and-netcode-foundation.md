@@ -24,14 +24,29 @@ Bert knows, from measured numbers, whether a player's browser can host 6 players
 
 ## Requirements
 
-- R1 (parent R1): The room creator's browser runs the match in a Web Worker, clients connect over a WebRTC star with a `state` and an `events` channel, and the `rooms` and `signal` Functions with Blobs handle setup.
-- R2 (parent R2): A 6-player bot test measures whether the host keeps 30 Hz snapshots with its tab hidden, and records a fallback when it doesn't.
-- R3 (parent R3): When the host leaves, the backup player resumes the match from its last full state with at most 2 s lost.
-- R4 (parent R4): A client that cannot connect directly plays through TURN credentials minted by the `turn` Function.
-- R5 (parent R18): i18next with `es` and `en` catalogs is in place from the first story, with literal UI strings rejected.
-- R6 (parent R20): Every Blobs key gets a per-deploy-context prefix so deploy previews never touch production data.
-- R7 (parent R21): The workspace, the framework-free `sim` core and the versioned protocol codecs follow the architecture's layout and dependency rule.
-- R8 (parent R19): The spike records host tick time, snapshot rate and size, round-trip time, bandwidth and the share of TURN connections in `docs/network-spike.md`.
+Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to R21 split them into atomic clauses. Sources: GDD Networking and Performance requirements; architecture Networking, Netlify backend and Testing.
+
+- R1 (parent R1) — Browser host: The room creator's browser shall run the authoritative match simulation in a Web Worker at a fixed 60 Hz step.
+- R9 (parent R1) — Star connection: WHEN a player joins a room, the client shall open one peer connection to the host with an unreliable, unordered `state` channel and a reliable, ordered `events` channel.
+- R10 (parent R1) — Room creation: WHEN a player creates a room, the `rooms` Function shall store the room under a new 6-character code that has no look-alike characters.
+- R11 (parent R1) — Signaling: WHEN a client connects to the host, the `signal` Function shall relay one SDP offer and one SDP answer for that peer pair through Blobs.
+- R12 (parent R1) — Snapshots: WHILE a match runs, the host shall send each client a snapshot 30 times per second.
+- R13 (parent R1) — Prediction: WHILE a client plays, the client shall predict its own player from local inputs and reconcile it with each snapshot.
+- R14 (parent R1) — Late join: WHEN a player joins a running match, the host shall send that player a full state of the world.
+- R2 (parent R2) — Hidden host tab: WHILE the host tab is hidden, the host shall keep sending snapshots 30 times per second.
+- R15 (parent R2) — Hidden tab fallback: IF the host's snapshot rate falls below 30 per second while its tab is hidden, THEN the spike report shall name a fallback for Bert to approve.
+- R3 (parent R3) — Host migration: IF the host's channels close or stay silent for 3 s, THEN the backup player shall resume the match from its last full state with at most 2 s of play lost.
+- R16 (parent R3) — Backup feed: WHILE a match runs, the host shall send the backup player a full state every 2 s.
+- R17 (parent R3) — Backup lost: IF the host and the backup player are both gone, THEN each client shall end the match and return to the lobby with a message.
+- R4 (parent R4) — TURN relay: IF a client cannot reach the host directly, THEN the client shall connect through short-lived TURN credentials from the `turn` Function.
+- R5 (parent R18) — Localization: The web app shall take every user-facing string from an i18n key that has `es` and `en` values.
+- R6 (parent R20) — Preview isolation: The Functions shall prefix every Blobs key with the deploy context.
+- R18 (parent R1) — Request caps: IF a request to a Function exceeds its per-player or per-IP cap, THEN the Function shall refuse it with an error code.
+- R7 (parent R21) — Shared simulation: The `sim` package shall run the same rules in the host worker, the client and Node tests.
+- R19 (parent R21) — Protocol version: IF a client's protocol version differs from the host's, THEN the host shall refuse that client with a reload message.
+- R20 (parent R21) — Message size: The protocol shall keep every DataChannel message under 1,200 bytes.
+- R8 (parent R19) — Spike measurements: WHEN the 6-player bot test runs, the test shall record host tick time, snapshot rate, snapshot size, round-trip time, bandwidth per client, host uplink and the share of connections that used TURN in `docs/network-spike.md`.
+- R21 (parent R19) — Link overlay: WHEN a player presses F3, the client shall show FPS, round-trip time, packet loss, snapshot size, host tick time and whether the link uses TURN.
 
 ## Constraints
 
@@ -66,4 +81,6 @@ Bert knows, from measured numbers, whether a player's browser can host 6 players
 ## Notes
 
 - Decision: 2026-12-27, Bert chose browser-to-browser play hosted in the room creator's browser, with no server, for the demo.
+- Decision: 2026-12-29, Bert chose 4 vertical stories for this epic: v6 stories 1.1 to 1.3 merge into story 1, 1.4 and 1.5 into story 5 with the TURN part of 1.8, and the rest of 1.8 goes to story 6. Entries 2, 3, 4 and 8 are retired and their ids are not reused.
 - Assumption: Done when is taken word for word from the v6 exit criteria; Bert confirms it when the epic starts.
+- Assumption: no epic PRD or epic architecture is needed: the GDD and the game architecture already settle how this epic works, its failure paths and what proves it.

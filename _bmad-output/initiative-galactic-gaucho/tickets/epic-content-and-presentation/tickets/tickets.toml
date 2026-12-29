@@ -1,0 +1,225 @@
+# Stories in build order, migrated from the v6 epics.md (archive-v6/epics.md).
+# `id` is the v6 story number; `v6_key` keeps the v6 key for search.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Asset packs and licence review"
+description = """
+A checked list of free-license packs that allow commercial use and modification, with a palette and restyling plan, is approved by Bert.
+
+v6 story: As Bert, I want a short list of free-license packs with checked licences, so that the demo's art and audio are safe to use and look consistent.
+
+Acceptance criteria (v6 Story 6.1):
+- A list in `docs/assets.md` of candidate packs for characters, nature, props, weapons, UI, music and sound effects, each with its licence and whether it allows commercial use and modification.
+- Only packs that allow both are proposed; Bert approves the list before anything is imported.
+- A palette and restyling plan so packs look like one game.
+"""
+verify = "docs/assets.md lists every candidate pack with its licence, and Bert approves it before any import."
+covers = ["R1"]
+after = []
+hitl = true
+risk = "low"
+refine = true
+v6_key = "6-1-asset-packs-and-licence-review"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Asset pipeline and manifest"
+description = """
+An asset pipeline turns source assets into compressed .glb and KTX2 files with a manifest that tracks every licence.
+
+v6 story: As a developer, I want a pipeline that turns source assets into compressed game assets with licences tracked, so that builds stay small and legal.
+
+Acceptance criteria (v6 Story 6.2):
+- `tools/asset-pipeline` converts sources in `assets-src/` to `.glb` with meshopt compression and KTX2 textures.
+- It generates `assets/manifest.json` with size and licence per asset; the build fails if an asset has no licence entry.
+- The menu bundle loads first; maps and characters stream after.
+"""
+verify = "The build fails when an asset has no licence entry, and the menu bundle loads before maps and characters."
+covers = ["R1", "R6"]
+after = ["2.8", 1]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-2-asset-pipeline-and-manifest"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Characters and animations"
+description = """
+Gauchos and aliens are rigged characters with all 24 customization parts and their animations, plus Lorenzo and intro props.
+
+v6 story: As a player, I want gauchos and aliens that look the part and show my customization, so that sides read at a glance.
+
+Acceptance criteria (v6 Story 6.3):
+- One rigged `.glb` per side with the base body and all 24 customization parts on a shared skeleton; parts shown or hidden, colours from the palette.
+- Animations per side: idle, run, jump, slide, fire, reload or vent, melee or throw, hit and death.
+- Lorenzo and intro character props.
+- Gauchos in warm earth tones, aliens in cool colours with emissive parts.
+"""
+verify = "Every customization part shows on its character and every listed animation plays."
+covers = ["R2"]
+after = [2, "5.2"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-3-characters-and-animations"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Team map: the forest and the rancho"
+description = """
+The team map is dressed in stylized low poly with night lighting and readable silhouettes, within the draw-call budget.
+
+v6 story: As a player, I want a finished team map, so that matches look like the game.
+
+Acceptance criteria (v6 Story 6.4):
+- The blockout from story 2.9 dressed in stylized low poly with fog and night lighting (warm firelight at the rancho, cold light at the alien spawn).
+- Silhouettes readable at 30 m.
+- Instanced trees with LOD; under about 300 draw calls.
+- Gameplay layout unchanged unless a playtest asked for it.
+"""
+verify = "Silhouettes read at 30 m, and the map stays under about 300 draw calls."
+covers = ["R2", "R5"]
+after = [2, "2.9"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-4-team-map-the-forest-and-the-rancho"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Duel arena: the clearing"
+description = """
+The duel arena is a finished mirrored clearing that matches the team map's look.
+
+v6 story: As a player, I want a finished duel arena, so that Truco duels look as good as team rounds.
+
+Acceptance criteria (v6 Story 6.5):
+- A mirrored clearing of about 30 × 30 m with a few trees, a fence line and a fallen log.
+- The same art direction and lighting rules as the team map.
+"""
+verify = "A duel round plays in the finished arena with the same lighting rules as the team map."
+covers = ["R2"]
+after = [2, "4.5"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-5-duel-arena-the-clearing"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Intro level"
+description = """
+The intro's rancho, forest path and clearings are finished, with the story props.
+
+v6 story: As a player, I want the rancho, the forest path and the clearings to look finished, so that the story feels real.
+
+Acceptance criteria (v6 Story 6.6):
+- The asado patio, the house, the forest path, the first clearing and the wider clearing, in a linear path of about 250 m.
+- Story props: the fire, the mate and kettle, footprints, landing lights.
+"""
+verify = "A full intro run shows finished art from the asado to the second clearing."
+covers = ["R2"]
+after = [2, "3.6"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-6-intro-level"
+
+[[entry]]
+id = 7
+type = "story"
+title = "First-person weapons and effects"
+description = """
+The four weapons have first-person models, animations and effects.
+
+v6 story: As a player, I want weapons and hits that look and feel strong, so that combat is satisfying.
+
+Acceptance criteria (v6 Story 6.7):
+- First-person models for the facón, boleadoras, shotgun and energy pistol, with fire, reload, vent, stab and throw animations.
+- Effects: muzzle flash and pellets, visible bolts, bola wrap, heat glow, break debris.
+"""
+verify = "Each weapon shows its model, animations and effects in a match."
+covers = ["R2"]
+after = [2, "2.3", "2.4", "2.5", "2.6"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-7-first-person-weapons-and-effects"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Audio"
+description = """
+Music, about 30 effects and a mixer with volume settings carry the criollo tone, with positional sound for shots, bolas and breaks.
+
+v6 story: As a player, I want music and sounds that carry the criollo tone and tell me what's happening, so that I can play by ear too.
+
+Acceptance criteria (v6 Story 6.8):
+- A Web Audio mixer with music, effects and UI buses, and volume settings.
+- Folk-inspired music for menus and gauchos, synth textures for aliens and tension; music for menu, intro and matches.
+- About 30 effects, including the bola whirl and wrap, both shotgun barrels and the reload, pistol charge, heat warning and overheat, breaking wood and wire, spawn and kill confirmations; shots, bolas and breaks are positional.
+"""
+verify = "Every listed sound cue plays in a match, and each volume slider changes its bus."
+covers = ["R2"]
+after = [1, "2.9"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-8-audio"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Menus, HUD and settings"
+description = """
+Styled Preact menus, a readable HUD and a settings screen for language, sensitivity, key bindings, volume and graphics.
+
+v6 story: As a player, I want clear, bold menus and a readable HUD, so that I always know what's going on.
+
+Acceptance criteria (v6 Story 6.9):
+- Styled Preact screens: main menu, name entry, customization, lobby, friends, results and settings.
+- Settings: language, mouse sensitivity, key bindings, volume, graphics quality and the WebGPU flag.
+- HUD: health, ammo or heat, cooldowns, team scores, kill feed and hit markers.
+- The UI style follows the GDD (bold, readable, bilingual, with a criollo touch); the exact style is still open in the GDD and needs Bert's choice before this story starts.
+"""
+verify = "Every screen and setting listed works in both languages."
+covers = ["R3"]
+after = ["4.7", "5.3"]
+hitl = false
+risk = "low"
+unknown = "Which UI style should menus and the HUD use? The GDD left the exact style open."
+refine = true
+v6_key = "6-9-menus-hud-and-settings"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Language and performance pass"
+description = """
+The demo is checked in both languages and against the frame rate, download, load and connection budgets, with results in docs/performance.md.
+
+v6 story: As Bert, I want the demo checked in both languages and against the budgets, so that it is ready to show.
+
+Acceptance criteria (v6 Story 6.10):
+- Every string reviewed in Spanish and English; no missing keys in either catalog.
+- 60 FPS at 1080p on the reference mid-range laptop and never below 30 FPS in a 6-player match.
+- Download under about 30 MB and menu ready in about 15 s on a typical home connection.
+- Link to match under 60 s for a group of 6.
+- Results recorded in `docs/performance.md`.
+"""
+verify = "Both catalogs have no missing keys, and the measured numbers meet every budget in docs/performance.md."
+covers = ["R4", "R5"]
+after = [3, 4, 5, 6, 7, 8, 9]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "6-10-language-and-performance-pass"

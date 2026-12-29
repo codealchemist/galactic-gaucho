@@ -1,0 +1,163 @@
+# Stories in build order, migrated from the v6 epics.md (archive-v6/epics.md).
+# `id` is the v6 story number; `v6_key` keeps the v6 key for search.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Room lobby"
+description = """
+The room creator sets the mode, score target and duel phase, players pick sides in any split up to 3 per side, and sides lock at the start.
+
+v6 story: As the room creator, I want to set up the match and see everyone pick a side, so that we start when ready.
+
+Acceptance criteria (v6 Story 4.1):
+- The creator picks the mode (Team Deathmatch or Truco), the score target (15, or a custom value up to 60, for Team Deathmatch; 30 for Truco) and whether Truco's duel phase is on.
+- Players see each other, pick gauchos or aliens freely, 1 to 3 per side in any split, and can switch until the start.
+- The creator starts the match; sides lock when it starts.
+- Lobby state lives in the room record and syncs through the `events` channel.
+"""
+verify = "Three players switch sides in the lobby, the creator starts, and sides are locked in the match."
+covers = ["R1"]
+after = ["1.5", "2.9"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "4-1-room-lobby"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Team Deathmatch"
+description = """
+Team Deathmatch scores 1 point per kill to the target, with 5 s or 3 s respawn and spawn protection.
+
+v6 story: As a player, I want a points race between teams, so that matches have a clear goal.
+
+Acceptance criteria (v6 Story 4.2):
+- `ModeController` for Team Deathmatch: 1 point per kill; the first team to the target wins.
+- Respawn 5 s, or 3 s for the smaller team; 2 s spawn protection.
+- A team with no players left loses.
+- The HUD shows team scores and the target.
+- A headless sim test plays a bot match to the end.
+"""
+verify = "A headless sim test plays a bot match to the target and the smaller team respawns in 3 s."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "4-2-team-deathmatch"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Joining and leaving during a match"
+description = """
+Players can join a running match onto the smaller team, or spectate in Truco phase 2, and leavers and a leaving host are handled cleanly.
+
+v6 story: As a player, I want to join a running match and have leavers handled cleanly, so that games don't break when people come and go.
+
+Acceptance criteria (v6 Story 4.3):
+- In Team Deathmatch and Truco phase 1, a joiner lands on the smaller team.
+- In Truco phase 2, a joiner spectates until the next team round.
+- Leavers leave uneven teams; a leaving host triggers host migration.
+- Room capacity (6, and 3 per side) is enforced by the `rooms` Function and the host.
+"""
+verify = "A player joins mid-match onto the smaller team, and closing the host page triggers host migration."
+covers = ["R1", "R3"]
+after = [2, "1.7"]
+hitl = false
+risk = "medium"
+refine = true
+v6_key = "4-3-joining-and-leaving-during-a-match"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Truco mode: phase 1 and team rounds"
+description = """
+Truco plays Team Deathmatch to 15, then either continues to 30 or alternates elimination team rounds worth 2 points with duel rounds.
+
+v6 story: As a player, I want Truco's two phases, so that a match turns into rounds after the first 15 points.
+
+Acceptance criteria (v6 Story 4.4):
+- Phase 1 plays as Team Deathmatch to 15.
+- With the duel phase off, the match continues as Team Deathmatch to 30.
+- With it on, phase 2 alternates team rounds and duel rounds; a team round is elimination with no respawn, worth 2 points to the winning team; no time limit, as decided.
+- The first team to 30 wins; a team with no players left loses.
+"""
+verify = "A Truco match with the duel phase on reaches phase 2 at 15 and ends at 30."
+covers = ["R2"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "4-4-truco-mode-phase-1-and-team-rounds"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Truco duel rounds"
+description = """
+Truco duel rounds run simultaneous cross-team 1v1s in separate duel worlds, with a rotating sit-out and per-world snapshots.
+
+v6 story: As a player, I want simultaneous 1v1 duels across teams, so that each player gets a personal showdown.
+
+Acceptance criteria (v6 Story 4.5):
+- The host creates one small duel `World` per pairing and steps them all in the same worker tick (blockout arena of about 30 × 30 m until epic 6).
+- Players are paired across teams; with odd or uneven teams the sit-out rotates and nobody sits out twice in a row.
+- Each duel won scores 1 point; the next team round starts when all duels end; no time limit, as decided.
+- Each client receives snapshots only for its own world.
+- Host worker tick stays under 4 ms with 6 players and 3 duel worlds.
+"""
+verify = "With 6 players and 3 duel worlds the host tick stays under 4 ms, and nobody sits out twice in a row."
+covers = ["R2", "R4"]
+after = [4]
+hitl = false
+risk = "medium"
+refine = true
+v6_key = "4-5-truco-duel-rounds"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Spectating duels"
+description = """
+Players who finished or sat out a duel can watch any ongoing duel and switch between them.
+
+v6 story: As a player who finished a duel, I want to watch the others, so that I stay part of the round.
+
+Acceptance criteria (v6 Story 4.6):
+- Finished duelists and players who sat out can pick any ongoing duel and switch between them.
+- The spectator receives that world's snapshots and sees both duelists' health.
+- When all duels end, everyone returns to the team map for the next round.
+"""
+verify = "A finished duelist switches between two ongoing duels and sees both duelists' health."
+covers = ["R2"]
+after = [5]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "4-6-spectating-duels"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Results screen and scoreboard"
+description = """
+A results screen shows the winner, scores and kills and deaths, with rematch, back to lobby and add friend.
+
+v6 story: As a player, I want to see how the match went and jump into the next one, so that the group keeps playing.
+
+Acceptance criteria (v6 Story 4.7):
+- The results screen shows the winning team, scores, and kills and deaths per player.
+- Buttons: rematch (same room and sides), back to lobby, and add friend next to each player (wired to the friends feature in 5.5).
+- Players appear with their customized characters once epic 6 delivers them (placeholders until then).
+"""
+verify = "After a match ends, rematch keeps the room and sides, and the scoreboard matches the kill feed."
+covers = ["R5"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "4-7-results-screen-and-scoreboard"

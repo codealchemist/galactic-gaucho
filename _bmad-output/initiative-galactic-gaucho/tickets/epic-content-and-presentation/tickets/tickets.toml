@@ -218,8 +218,28 @@ Acceptance criteria (v6 Story 6.10):
 """
 verify = "Both catalogs have no missing keys, and the measured numbers meet every budget in docs/performance.md."
 covers = ["R4", "R5"]
-after = [3, 4, 5, 6, 7, 8, 9]
+after = [3, 4, 5, 6, 7, 8, 9, 11]
 hitl = false
 risk = "low"
 refine = true
 v6_key = "6-10-language-and-performance-pass"
+
+[[entry]]
+id = 11
+type = "story"
+title = "Install the game as an app"
+description = """
+Outline (added 2026-12-29, Bert's choice): players can install Galactic Gaucho as an app from the browser and open it from their desktop or dock.
+
+- A web app manifest with the game's name, icons, colours and start page.
+- A service worker that caches the app shell and the packaged assets from the asset pipeline's manifest, so a repeat visit loads faster.
+- An install button in the main menu or settings where the browser offers installing; nothing shows where it doesn't.
+- A new release replaces the cached files, so an installed copy never keeps playing an old protocol or map version.
+- Room links (`/r/<code>`) still open the right lobby from the installed app.
+"""
+verify = "On a browser that supports installing, the game installs from the menu, opens as its own window, joins a room from a /r/<code> link, and loads the new version after a release."
+covers = ["R7"]
+after = [2, 9]
+hitl = false
+risk = "medium"
+refine = true

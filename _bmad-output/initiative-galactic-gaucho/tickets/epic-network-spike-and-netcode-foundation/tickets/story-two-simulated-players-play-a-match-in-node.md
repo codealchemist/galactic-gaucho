@@ -66,4 +66,5 @@ Verify: npm test runs a host and two clients over the network-simulator Transpor
 
 ## Notes
 
+- Prerequisite for story 5: this story's web app is the first build that can be deployed; once it is merged, Bert sets up the Netlify site (his decision, 2026-12-29).
 - Merged from v6 stories 1.1, 1.2 and 1.3 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.

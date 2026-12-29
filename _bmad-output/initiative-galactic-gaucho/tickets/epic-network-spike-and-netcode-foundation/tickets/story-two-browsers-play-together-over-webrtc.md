@@ -24,7 +24,7 @@ Two players on different browsers play together with no game server: the room cr
 - **Rooms and signaling:** the `rooms`, `signal` and `turn` Netlify Functions with Blobs, validated with zod, with request caps in code and a per-deploy-context key prefix.
 - **Host:** the creator's page runs the match in a Web Worker; its main thread only relays DataChannel messages.
 - **Clients:** each joins by room code, opens a peer connection with a `state` and an `events` channel, predicts its own capsule and interpolates the others about 100 ms behind.
-- **Person's step:** Bert creates the Netlify site and the Cloudflare TURN key and sets the environment variables, since only he can open those accounts.
+- **Person's step:** Bert creates the Netlify site and the Cloudflare TURN key and sets the environment variables, since only he can open those accounts. He sets up Netlify as soon as there is a minimal build to deploy, even just a welcome screen.
 
 ## Requirements
 
@@ -67,5 +67,6 @@ Verify: On a deploy preview, one browser creates a room, a second joins by code,
 
 ## Notes
 
+- Decision: 2026-12-29, Bert sets up the Netlify site once there is something minimal to deploy, even just a welcome screen; the web app from story 1 is the first such build.
 - Merged from v6 stories 1.4 and 1.5 and the TURN part of 1.8 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.
 - High risk: beyond the criteria, also connect two browsers on different home networks, not only on one machine.

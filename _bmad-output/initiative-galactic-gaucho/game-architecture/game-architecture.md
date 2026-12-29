@@ -124,7 +124,7 @@ Every handshake carries a protocol version; mismatched clients are refused with 
 | --- | --- | --- | --- |
 | `Input` | Client → host | 60 Hz, last 3 inputs redundantly | Tick, buttons, view angles, render time for lag compensation, last snapshot acked |
 | `Snapshot` | Host → client | 30 Hz | Tick, delta from the client’s last acked snapshot: player states, projectiles, statuses |
-| `FullState` | Host → client | On join and to the backup host every 2 s | The whole world, chunked under the size limit |
+| `FullState` | Host → client | On join, to a newly named backup, and on a client's request after a state-hash mismatch | The whole world, chunked under the size limit |
 | `Fire` | Event in `Input` | On fire | Weapon, shot time, spread seed (shotgun) |
 | Game events | Host → all | On change | See the events channel above |
 
@@ -147,9 +147,12 @@ About 15 to 30 KB/s down per client and 0.7 to 1.4 Mbit/s up for a 6-player host
 
 ### Host migration
 
-- The host names a backup player (lowest round-trip time) and records it in the room record in Blobs.
-- The host sends the backup a `FullState` every 2 s plus all reliable events since.
-- If the host’s channels close or stay silent for 3 s, the backup starts its own worker from that state, every client re-signals to the backup through Blobs, and play resumes; up to 2 s of play can be lost.
+- The host names a backup player (lowest round-trip time) when the room is set up and records it in the room record in Blobs.
+- Clients that hold the full match state receive complete deltas: besides player states, they carry what only the host held before (timers, the respawn queue, scores and the random seed), against each client's last acknowledged snapshot. Respawns, deaths and points travel on the `events` channel or inside those deltas, so none is lost.
+- The host sends a hash of the full match state at a fixed interval; a client whose hash differs requests a `FullState`.
+- The host fixes one of two sync modes for the whole room (decided 2026-12-29, to compare with real players): `all`, where every client receives the complete deltas and any of them can take over, or `backup`, where only the backup receives them and gets one `FullState` whenever a new backup is named. In epic 1 the room creator picks the mode with a room-creation parameter that only the host reads; game-affecting flags never come from a client.
+- If the host’s channels close or stay silent for 3 s, the backup starts its own worker from its copy of the state, every client re-signals to the backup through Blobs, and play resumes; up to 2 s of play can be lost.
+- If the host tab goes to the background and its snapshots fall below 30 per second, the host hands the match to the backup the same way and stays in the match as a client (the fallback if the host's Web Worker can't keep up in a hidden tab).
 - If the backup is also gone, the match ends and players return to the lobby.
 
 ### Connection setup

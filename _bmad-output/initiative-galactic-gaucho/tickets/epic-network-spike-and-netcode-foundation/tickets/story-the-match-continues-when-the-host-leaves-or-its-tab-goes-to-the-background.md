@@ -78,5 +78,5 @@ Verify: In each sync mode, a Playwright test closes the host page mid-match and 
 - Decision: 2026-12-29, Bert chose on a call to add host migration when the host tab goes to the background and slows down, as the fallback if the Web Worker can't keep up.
 - Kept from v6 story 1.7 (archive-v6/epics.md).
 - Assumption: the epic's 'return to the lobby' means the room screen until the lobby exists (story 4.1); then it returns to the lobby.
-- Open question: the full developer menu and feature flags Bert wants for tuning in production are not part of this story; only the sync-mode switch is, as a room-creation parameter read by the host.
+- Boundary: the developer menu and feature flags for tuning in production are story 2.10 (Bert's choice, 2026-12-29); this story has only the sync-mode switch, as a room-creation parameter read by the host.
 - High risk: beyond the criteria, close the host by killing the browser process, not only the tab.

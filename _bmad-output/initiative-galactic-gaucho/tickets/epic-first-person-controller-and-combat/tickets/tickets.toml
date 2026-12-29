@@ -188,6 +188,26 @@ refine = true
 v6_key = "2-8-breakable-props"
 
 [[entry]]
+id = 10
+type = "story"
+title = "Developer menu and feature flags"
+description = """
+A developer menu lets Bert tune game settings and turn features on or off while playing with real players, including in production releases.
+
+Outline from Bert's decisions on 2026-12-29, to refine when epic 2 starts:
+- Turned on by a feature flag, or by a query parameter that counts only in the room of whoever created it.
+- Tunes game settings and features, such as balance.json values and the sync mode from story 1.7, in playtests and in production releases with real players.
+- Game-affecting flags are fixed by the host for the whole room; a client can't change them for itself.
+- A production release can ship with certain parameters changed, for example the state sync mode for all clients on or off, to compare them with real players.
+"""
+verify = "In a room whose creator opened it with the developer query parameter, the creator changes a balance value from the menu and every player's match uses the new value; the same parameter on a joining player's link does nothing."
+covers = ["R7"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
 id = 9
 type = "story"
 title = "Blockout combat map and combat playtest build"
@@ -204,7 +224,7 @@ Acceptance criteria (v6 Story 2.9):
 """
 verify = "Six players join the preview by room code and play with free respawn and a Tab scoreboard."
 covers = ["R6"]
-after = [3, 4, 5, 6, 7, 8]
+after = [3, 4, 5, 6, 7, 8, 10]
 hitl = true
 risk = "low"
 refine = true

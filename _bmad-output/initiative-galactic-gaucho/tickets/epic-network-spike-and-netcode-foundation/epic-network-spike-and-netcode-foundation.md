@@ -89,7 +89,7 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 
 - Decision: 2026-12-27, Bert chose browser-to-browser play hosted in the room creator's browser, with no server, for the demo.
 - Decision: 2026-12-29, Bert chose on a call to replace the full state every 2 s with complete deltas and a state hash, with two sync modes the host fixes for the whole room (all clients, or one lowest-latency backup), to compare with real players.
-- Source conflict: the game architecture's Host migration section still says the host sends the backup a full state every 2 s; Bert's decision above replaces it, and the architecture needs the same update.
+- Decision: 2026-12-29, the game architecture's Host migration section and `FullState` row now follow the complete deltas, state hash and two sync modes, replacing the full state every 2 s.
 - Decision: 2026-12-29, Bert chose on a call that story 6 measures whether the host's Web Worker keeps its tick rate with the host tab hidden, and story 7 adds host migration when the host tab goes to the background and the host slows down, as the fallback (worker as the base, migration as plan B).
 - Decision: 2026-12-29, Bert chose 4 vertical stories for this epic: v6 stories 1.1 to 1.3 merge into story 1, 1.4 and 1.5 into story 5 with the TURN part of 1.8, and the rest of 1.8 goes to story 6. Entries 2, 3, 4 and 8 are retired and their ids are not reused.
 - Assumption: Done when is taken word for word from the v6 exit criteria; Bert confirms it when the epic starts.

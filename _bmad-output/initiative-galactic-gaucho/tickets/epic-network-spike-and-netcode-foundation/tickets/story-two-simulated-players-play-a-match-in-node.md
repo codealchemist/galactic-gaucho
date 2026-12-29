@@ -81,5 +81,6 @@ Verify: npm test runs a host and two clients over the network-simulator Transpor
 - Decision: 2026-12-29, Bert chose on a call to add a minimal welcome screen and a deployable build to this story, so he can set up Netlify before story 5. The key art is still to be decided; the screen ships with a placeholder.
 - Decision: 2026-12-29, Bert chose on a call that the welcome screen's art is a live low-poly Three.js scene (the pampa at sunset with a flying saucer), built from free-license packs in the game's style, with a still of it as the link preview image. Original art only. This replaces the placeholder image. Bert approving the packs makes this story need him (hitl).
 - Story 6.1's full licence review still comes later; this story only uses the short list Bert approves here.
+- Build: 2026-12-29, Bert chose that the whole story, the welcome scene included, goes to a Claude agent (`agent:claude`) through BranchValet and is built with Amelia (bmad-agent-dev), not with Codex or an image prompt.
 - Prerequisite for story 5: this story's web app is the first build that can be deployed; once it is merged, Bert sets up the Netlify site (his decision, 2026-12-29).
 - Merged from v6 stories 1.1, 1.2 and 1.3 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.

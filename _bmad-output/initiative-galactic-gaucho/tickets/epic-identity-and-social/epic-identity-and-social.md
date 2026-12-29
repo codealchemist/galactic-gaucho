@@ -55,5 +55,6 @@ A player opens a shared link and is in the lobby with a saved name and character
 
 ## Notes
 
+- Decision: 2026-12-29, Bert chose on a call to add a share button to story 5.3: the system share sheet (Web Share API) where available, copying the link otherwise.
 - Assumption: the stories are carried over from v6 as thin entries with their full criteria; refine them with Sofia when the epic starts.
 - Waits on epic-network-spike-and-netcode-foundation because: the v6 plan orders it after that epic.

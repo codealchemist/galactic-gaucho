@@ -1,0 +1,71 @@
+---
+id: 5
+type: story
+title: "Two browsers play together over WebRTC through Netlify signaling"
+parent: epic-network-spike-and-netcode-foundation
+covers: [R1, R4, R6, R9, R10, R11, R14, R18]
+okrs: []
+invariants: [C2, C8, C9]
+context:
+  - _bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md
+  - _bmad-output/initiative-galactic-gaucho/gdd/gdd.md
+after: [1]
+refined: false
+hitl: true
+risk: high
+---
+
+# Two browsers play together over WebRTC through Netlify signaling
+
+## Description
+
+Two players on different browsers play together with no game server: the room creator's browser hosts, and Netlify only connects them.
+
+- **Rooms and signaling:** the `rooms`, `signal` and `turn` Netlify Functions with Blobs, validated with zod, with request caps in code and a per-deploy-context key prefix.
+- **Host:** the creator's page runs the match in a Web Worker; its main thread only relays DataChannel messages.
+- **Clients:** each joins by room code, opens a peer connection with a `state` and an `events` channel, predicts its own capsule and interpolates the others about 100 ms behind.
+- **Person's step:** Bert creates the Netlify site and the Cloudflare TURN key and sets the environment variables, since only he can open those accounts.
+
+## Requirements
+
+- **R10 — Room code:** WHEN a player creates a room, the `rooms` Function shall store it in Blobs under a new 6-character code with no look-alike characters, written only if that code is new.
+- **R10 — Join:** WHEN a player joins with a valid code, the `rooms` Function shall add that player to the room record with a compare-and-swap write.
+- **R11 — Signaling:** WHEN a client connects to the host, the `signal` Function shall relay one SDP offer and one SDP answer for that peer pair.
+- **R1 — Host worker:** WHEN the room creator starts the room, the host page shall run the match simulation in a Web Worker at 60 Hz.
+- **R9 — Channels:** WHEN a client joins, the client shall open one peer connection to the host with an unordered `state` channel without retransmits and a reliable, ordered `events` channel.
+- **R14 — Late join:** WHEN a player joins a running match, the host shall send that player a full state.
+- **R4 — TURN relay:** IF a client cannot reach the host directly, THEN the client shall connect through TURN credentials minted by the `turn` Function.
+- **R4 — Secret kept:** The `turn` Function shall keep the TURN API secret out of the client bundle.
+- **R6 — Preview isolation:** The Functions shall prefix every Blobs key with the deploy context.
+- **R18 — Request caps:** IF a request exceeds its per-player or per-IP cap, THEN the Function shall refuse it with `{ error: { code, message } }`.
+- **R18 — Validation:** IF a request fails its zod schema, THEN the Function shall refuse it with `{ error: { code, message } }`.
+
+## Invariants & Boundaries
+
+- Binding constraints: `C2` (no paid game server), `C8` (zod, strong consistency, per-deploy-context prefix), `C9` (one story per pull request)
+- Must not change: the protocol and simulation from story 1; a message change bumps the protocol version.
+
+## Verification
+
+| Case / ID | Input / Condition | Expected Observable Output | Check Method |
+| --- | --- | --- | --- |
+| R10 | Create a room; create again with a forced code collision | New 6-character code; the collision retries with a new code | Netlify CLI test |
+| R11, R9 | Second browser joins by code | Peer connection open with `state` and `events` channels | Playwright, two pages |
+| R1, R14 | Host plays; a third page joins mid-match | Late joiner gets a full state and appears in play | Playwright, three pages |
+| R4 | Client forced to relay-only ICE | Connects and plays through TURN | Playwright with relay-only ICE |
+| R6 | Function call on a deploy preview | Blobs keys carry the preview prefix | Netlify CLI test |
+| R18 | Requests over the cap; a malformed request | Refused with an error code | Negative Netlify CLI tests |
+
+Verify: On a deploy preview, one browser creates a room, a second joins by code, both see each other's capsule move, a third joins late, and a relay-only run connects through TURN.
+
+## References
+
+- parent — _bmad-output/initiative-galactic-gaucho/tickets/epic-network-spike-and-netcode-foundation/epic-network-spike-and-netcode-foundation.md, section Requirements
+- architecture — _bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md, sections Networking (Connection setup), Netlify backend (Functions, Blobs data model, Limits and abuse), Deployment
+- gdd — _bmad-output/initiative-galactic-gaucho/gdd/gdd.md, section Networking (decided)
+- v6 — _bmad-output/initiative-galactic-gaucho/archive-v6/epics.md, Epic 1
+
+## Notes
+
+- Merged from v6 stories 1.4 and 1.5 and the TURN part of 1.8 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.
+- High risk: beyond the criteria, also connect two browsers on different home networks, not only on one machine.

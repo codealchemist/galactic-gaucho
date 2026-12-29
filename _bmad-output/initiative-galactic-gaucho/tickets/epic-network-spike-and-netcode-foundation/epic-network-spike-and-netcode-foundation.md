@@ -34,6 +34,7 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 - R13 (parent R1) — Prediction: WHILE a client plays, the client shall predict its own player from local inputs and reconcile it with each snapshot.
 - R14 (parent R1) — Late join: WHEN a player joins a running match, the host shall send that player a full state built as a diff against the map's initial state.
 - R29 (parent R1) — Map identity: WHEN the room creator sets up a room, the `rooms` Function shall record the map's version and content hash in the room record.
+- R31 (parent R1) — First deployable build: The web app shall show a bilingual welcome screen with a key-art slot and build into a static site that Netlify can serve.
 - R30 (parent R1) — Map mismatch: IF a joining client's map version or content hash differs from the room's, THEN the client shall be refused with a message that names the map version the room uses.
 - R2 (parent R2) — Hidden host tab: WHILE the host tab is hidden, the host shall keep sending snapshots 30 times per second.
 - R15 (parent R2) — Hidden tab fallback: IF the host's snapshot rate falls below 30 per second while its tab is hidden, THEN the spike report shall name a fallback for Bert to approve.
@@ -89,6 +90,7 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 
 ## Notes
 
+- Decision: 2026-12-29, Bert chose on a call to add a minimal welcome screen with a placeholder key-art slot and a deployable build to story 1 (R31), so Netlify gets set up before story 5.
 - Decision: 2026-12-27, Bert chose browser-to-browser play hosted in the room creator's browser, with no server, for the demo.
 - Decision: 2026-12-29, Bert chose on a call that a late joiner gets a diff from the map's initial state, and that every map carries a version and content hash so no client joins on a different map.
 - Decision: 2026-12-29, Bert chose on a call to replace the full state every 2 s with complete deltas and a state hash, with two sync modes the host fixes for the whole room (all clients, or one lowest-latency backup), to compare with real players.

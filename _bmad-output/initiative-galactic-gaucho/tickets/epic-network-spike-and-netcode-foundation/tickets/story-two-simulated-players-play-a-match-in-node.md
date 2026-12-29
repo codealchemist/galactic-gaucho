@@ -3,7 +3,7 @@ id: 1
 type: story
 title: "Two simulated players play a match in Node through the shared simulation and protocol"
 parent: epic-network-spike-and-netcode-foundation
-covers: [R5, R7, R12, R13, R19, R20]
+covers: [R5, R7, R12, R13, R19, R20, R31]
 okrs: []
 invariants: [C4, C5, C7, C9]
 context:
@@ -25,6 +25,7 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 - **Simulation:** the framework-free `sim` package steps a `World` of plain component arrays at 60 Hz, with Rapier capsules moving on a flat test plane and every number read from `balance.json`.
 - **Protocol:** the `Transport` interface, binary input and snapshot codecs, JSON event codecs, snapshot deltas and the network simulator.
 - **Proof:** a Node test where clients predict their own player and reconcile with host snapshots under latency and loss.
+- **Welcome screen:** a minimal Preact page with the game title, a short line in Spanish or English and a language switch, plus a key-art slot that shows a placeholder image until the real art exists. It is the first build Bert can deploy, so he sets up Netlify after this story.
 
 ## Requirements
 
@@ -39,6 +40,10 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 - **R19 — Version check:** IF a client handshake carries a different protocol version, THEN the host shall refuse that client with a reload event.
 - **R5 — Catalogs:** The web app shall load `es` and `en` i18next catalogs.
 - **R5 — Literal strings:** IF a literal user-facing string appears in `apps/web/src/ui`, THEN lint shall fail.
+- **R31 — Welcome screen:** WHEN the web app opens, it shall show a welcome screen with the game title, a short line of text and a key-art image.
+- **R31 — Language switch:** WHEN the player picks Spanish or English on the welcome screen, the web app shall show that screen's text in the picked language.
+- **R31 — Art slot:** The welcome screen shall load its key art from one image file under `apps/web/public/`, so a placeholder can be swapped for the final art without a code change.
+- **R31 — Deployable build:** The repository shall include a `netlify.toml` whose build command produces the static site in its publish folder from a clean clone.
 
 ## Invariants & Boundaries
 
@@ -55,6 +60,7 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 | R20 | Every message type, and a 6-player snapshot | Round trip equal; every message under 1,200 bytes | Vitest round-trip tests |
 | R19 | Client handshake with an older protocol version | Refused with a reload event | Negative Vitest |
 | R5 | A literal string in a Preact component under `apps/web/src/ui` | Lint error | Negative lint test |
+| R31 | Build with the `netlify.toml` command from a clean clone, then serve the publish folder | The welcome screen shows the title, the text and the placeholder art; the switch changes the text between Spanish and English | Playwright against the built site |
 
 Verify: npm test runs a host and two clients over the network-simulator Transport at 100 ms latency and 2% loss for 600 ticks, and each client's predicted player matches the host within one tick.
 
@@ -66,5 +72,6 @@ Verify: npm test runs a host and two clients over the network-simulator Transpor
 
 ## Notes
 
+- Decision: 2026-12-29, Bert chose on a call to add a minimal welcome screen and a deployable build to this story, so he can set up Netlify before story 5. The key art is still to be decided; the screen ships with a placeholder.
 - Prerequisite for story 5: this story's web app is the first build that can be deployed; once it is merged, Bert sets up the Netlify site (his decision, 2026-12-29).
 - Merged from v6 stories 1.1, 1.2 and 1.3 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.

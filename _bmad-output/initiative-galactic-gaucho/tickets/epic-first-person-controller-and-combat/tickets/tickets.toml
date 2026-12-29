@@ -1,0 +1,211 @@
+# Stories in build order, migrated from the v6 epics.md (archive-v6/epics.md).
+# `id` is the v6 story number; `v6_key` keeps the v6 key for search.
+
+[[entry]]
+id = 1
+type = "story"
+title = "First-person controller"
+description = """
+Players move in first person with run, sprint, jump and slide, pointer-lock mouse look, rebindable keys and a view model that never clips, predicted locally.
+
+v6 story: As a player, I want responsive first-person movement, so that the game feels fast.
+
+Acceptance criteria (v6 Story 2.1):
+- Run, sprint (Shift), jump (Space) and slide (Ctrl while sprinting) on the kinematic capsule; no wall running; speeds from `balance.json`, same base speed for both sides.
+- Pointer lock mouse look with a sensitivity setting; no aim assist.
+- An input map with every key from the GDD's controls table, rebindable and saved in local storage.
+- A first-person view model (placeholder hands and weapon) drawn in its own pass with its own camera, never clipping into walls.
+- Movement is predicted locally and stays smooth under the network simulator at 100 ms latency.
+"""
+verify = "Under the network simulator at 100 ms, movement stays smooth and a rebound key works after a reload."
+covers = ["R1"]
+after = ["1.5"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "2-1-first-person-controller"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Health, damage, death, respawn and lag-compensated hits"
+description = """
+Hits land where the shooter aimed on their screen through host lag compensation, with health, death, respawn and spawn protection.
+
+v6 story: As a player, I want hits to land where I aimed on my screen, so that fights feel fair.
+
+Acceptance criteria (v6 Story 2.2):
+- Health from `balance.json` (gauchos 125, aliens 100); death, a kill event and a 5 s respawn at the side's spawn (mode rules for 3 s come in epic 4).
+- The host keeps 1 s of capsule history and rewinds targets to the shooter's render time, capped at 250 ms, for ray casts and sweeps.
+- 2 s of spawn protection that ends when the player shoots.
+- Kill, damage and status events reach every client; the HUD shows a placeholder health bar and a hit marker.
+- Vitest covers the rewind (a shot at a moving target hits at the shooter's view time and misses beyond the cap).
+"""
+verify = "A Vitest case hits a moving target at the shooter's view time and misses beyond the 250 ms cap."
+covers = ["R2"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+v6_key = "2-2-health-damage-death-respawn-and-lag-compensated-hits"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Double-barrel shotgun"
+description = """
+Gauchos have a double-barrel shotgun that is deadly up close and weak at range, with seeded spread shared by host and clients.
+
+v6 story: As a gaucho, I want a shotgun that is deadly up close and weak at range, so that I win fights once I close the gap.
+
+Acceptance criteria (v6 Story 2.3):
+- Left click fires one barrel, right click fires both; 2 shells, then a 2 s reload (R).
+- 8 pellets × 12 damage per barrel up to 8 m, falling to 25% at 15 m (starting values from `balance.json`).
+- Pellets are instant rays in a fixed cone from a spread seed sent with the fire input, so host and clients draw the same pattern.
+- Vitest checks damage at 5 m, 10 m and 20 m.
+"""
+verify = "Vitest checks damage at 5 m, 10 m and 20 m, and two clients draw the same pellet pattern."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "2-3-double-barrel-shotgun"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Facón"
+description = """
+Gauchos have a facón that kills in two stabs, or in one on an entangled alien or from behind.
+
+v6 story: As a gaucho, I want a knife that finishes immobilized or unaware aliens, so that the bolas combo pays off.
+
+Acceptance criteria (v6 Story 2.4):
+- F stabs with 1.8 m reach, one stab every 0.6 s, 60 damage (two stabs kill an alien).
+- One stab kills an entangled alien or an alien hit from behind.
+- The stab is a host-side arc sweep with lag compensation.
+- Vitest covers front, back and entangled hits.
+"""
+verify = "Vitest covers front, back and entangled hits."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "2-4-fac-n"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Boleadoras and immobilization"
+description = """
+Gauchos throw boleadoras from beyond shotgun range and a hit immobilizes the alien for 3 s.
+
+v6 story: As a gaucho, I want to tie up an alien from beyond shotgun range, so that I can close in safely.
+
+Acceptance criteria (v6 Story 2.5):
+- Q throws the bolas in an arc as a visible projectile, effective to about 20 m, with a 10 s cooldown and one carried.
+- A hit immobilizes the target for 3 s: no moving, shooting or dashing; the status is host-decided and sent as an event plus a snapshot flag.
+- A whirl cue before release and a wrap cue on hit (placeholder sounds).
+- A sim test shows a gaucho at sprint speed can reach shotgun range from 20 m within the 3 s window.
+"""
+verify = "A sim test shows a sprinting gaucho reaches shotgun range from 20 m within the 3 s window."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "2-5-boleadoras-and-immobilization"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Energy pistol"
+description = """
+Aliens have an energy pistol with visible bolts that overheats instead of using ammo.
+
+v6 story: As an alien, I want a fast ranged weapon that overheats, so that I control distance but can't fire forever.
+
+Acceptance criteria (v6 Story 2.6):
+- Visible bolts at about 60 m/s, effective to about 30 m, 22 damage each, up to 4 shots/s.
+- Each shot adds 12% heat; at 100% the pistol locks for 1.5 s; it cools 40% per second; the HUD shows heat and an overheat warning.
+- Right click aims: slightly narrower spread and a small zoom.
+- Bolts are swept-sphere projectiles with lag compensation; numbers from `balance.json`.
+"""
+verify = "Firing 9 shots in a row overheats the pistol for 1.5 s, and the HUD shows heat and the warning."
+covers = ["R3"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "2-6-energy-pistol"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Alien dodge dash"
+description = """
+Aliens can dash about 5 m to dodge bolas and break a gaucho's approach, except while immobilized.
+
+v6 story: As an alien, I want a short dash, so that I can dodge bolas and break a gaucho's approach.
+
+Acceptance criteria (v6 Story 2.7):
+- Q dashes about 5 m in 0.25 s in the movement direction, with a 6 s cooldown (starting values from `balance.json`).
+- The dash can dodge a bola in flight and can't be used while immobilized.
+- The HUD shows the cooldown.
+"""
+verify = "A dash dodges a bola in flight, and the dash input does nothing while immobilized."
+covers = ["R3"]
+after = [5]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "2-7-alien-dodge-dash"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Breakable props"
+description = """
+Fences, crates, light walls and branches break into pre-fractured pieces, with the same gameplay effect on host and clients.
+
+v6 story: As a player, I want fences, crates, light walls and branches to break, so that destruction changes the fight.
+
+Acceptance criteria (v6 Story 2.8):
+- A first version of `tools/asset-pipeline` pre-fractures placeholder props with three-pinata at build time.
+- Props have hit points; at zero the host emits `PropBroken {propId, impulseSeed}`; every client swaps in the fragments and simulates them as local cosmetic debris.
+- A break removes the prop's collider and sight blocker identically on host and clients.
+- Structures and trees never break.
+- Breaking 20 props at once keeps 60 FPS on the reference laptop.
+"""
+verify = "Breaking 20 props at once keeps 60 FPS on the reference laptop, and a broken fence stops blocking movement for every client."
+covers = ["R4", "R5"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+v6_key = "2-8-breakable-props"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Blockout combat map and combat playtest build"
+description = """
+A deploy preview of a blockout team map lets up to 6 players join by code and fight with both kits, for Bert to playtest and tune.
+
+v6 story: As Bert, I want a playable combat build on a blockout map, so that we can feel and tune both sides before modes and art.
+
+Acceptance criteria (v6 Story 2.9):
+- A blockout of the team map (about 80 × 80 m, three routes, rancho in the centre, dense trees on one flank, a clearing on the other, spawns out of sight) with breakable props on the routes.
+- A deploy preview where up to 6 players join by room code (no lobby yet) and fight with free respawn.
+- A scoreboard on Tab with kills and deaths per player.
+- A short playtest checklist in `docs/playtests/combat-1.md` for Bert to record impressions and tuning changes.
+"""
+verify = "Six players join the preview by room code and play with free respawn and a Tab scoreboard."
+covers = ["R6"]
+after = [3, 4, 5, 6, 7, 8]
+hitl = true
+risk = "low"
+refine = true
+v6_key = "2-9-blockout-combat-map-and-combat-playtest-build"

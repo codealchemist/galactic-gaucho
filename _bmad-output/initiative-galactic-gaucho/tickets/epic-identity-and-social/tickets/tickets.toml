@@ -1,0 +1,165 @@
+# Stories in build order, migrated from the v6 epics.md (archive-v6/epics.md).
+# `id` is the v6 story number; `v6_key` keeps the v6 key for search.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Guest session and player name"
+description = """
+New players pick a validated name and play as guests with a signed token and a short tag.
+
+v6 story: As a new player, I want to pick a name and play right away, so that I don't need an account to start.
+
+Acceptance criteria (v6 Story 5.1):
+- `session` Function issues a random player id and a token signed with a secret from an environment variable.
+- First launch asks for a name: 3 to 16 characters (letters including ñ and accents, digits, spaces, `_` and `-`), checked against a Spanish and English blocklist in the `profile` Function.
+- The player appears as name plus a short tag, such as `Bert#4XK9`.
+- The name and id persist across visits on the same browser.
+"""
+verify = "A name with a blocked word is refused, and a valid name shows as Name#TAG and persists across visits."
+covers = ["R1"]
+after = ["1.4"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "5-1-guest-session-and-player-name"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Two saved characters"
+description = """
+Each player saves one customized gaucho and one customized alien and plays as the one for their side.
+
+v6 story: As a player, I want to customize one gaucho and one alien, so that I play as my own character on either side.
+
+Acceptance criteria (v6 Story 5.2):
+- A customization screen with 4 slots per side, 3 options each, and colours from an 8-colour palette (gaucho: hat or beret, neckerchief, poncho, boots; alien: head or crest, eyes, armour, energy colour).
+- Both loadouts save through the `profile` Function and load on any later visit.
+- The game uses the loadout for the side the player picks; loadouts are sent on join over the `events` channel.
+- Customization is cosmetic only and never changes hitboxes.
+- Uses placeholder parts until story 6.3 delivers the real ones.
+"""
+verify = "A player saves both loadouts, reloads, and joins on each side with the right loadout."
+covers = ["R1"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "5-2-two-saved-characters"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Room codes and links"
+description = """
+Each room has a 6-character code and a /r/<code> link that lead straight to its lobby.
+
+v6 story: As a player, I want to share a link or a code, so that friends land in my room in one step.
+
+Acceptance criteria (v6 Story 5.3):
+- Each room shows its 6-character code and a link such as `/r/K7QF3M`, with a copy button.
+- Opening the link goes straight to the lobby (asking for a name first if needed); a code field on the main menu does the same.
+- Rooms are private by default; there is no public room list.
+- A full or finished room shows a clear message.
+- Code guessing is limited by the request caps from story 1.4.
+"""
+verify = "Opening a room link in a new browser lands in that lobby after the name step, and a full room shows a message."
+covers = ["R2"]
+after = ["4.1"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "5-3-room-codes-and-links"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Google or GitHub login"
+description = """
+Players can log in with Google or GitHub to keep their id, characters and friends across devices, and can delete their account.
+
+v6 story: As a player, I want to log in with Google or GitHub, so that my id, characters and friends follow me across devices.
+
+Acceptance criteria (v6 Story 5.4):
+- Netlify Identity login with Google and GitHub through `@netlify/identity`.
+- On first login, the guest id and its profile carry over to the account.
+- Functions verify Identity users with `getUser()`.
+- "Delete my account" removes the profile, friend edges, presence and pending requests.
+- No email or personal data leaves the Functions.
+"""
+verify = "A guest logs in and keeps their profile, and deleting the account removes the profile, friends and presence."
+covers = ["R3"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+v6_key = "5-4-google-or-github-login"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Friends"
+description = """
+Logged-in players can send, accept, decline, remove and block friends by code, link or from the results screen.
+
+v6 story: As a logged-in player, I want to add friends, so that I can find the same people again.
+
+Acceptance criteria (v6 Story 5.5):
+- `friends` Function: send a request by friend code, invite link or the results screen's button; accept, decline, remove and block.
+- Requests need both sides to accept; blocked players can't send requests.
+- A friends screen lists friends, pending requests and blocked players.
+- Friends features require login, as decided; guests see a prompt to log in.
+"""
+verify = "Two accounts become friends by code, and a blocked account can't send a request."
+covers = ["R4"]
+after = [4]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "5-5-friends"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Presence and invites"
+description = """
+Logged-in players see which friends are online or in a match, join their room and send invites that arrive within about 10 s.
+
+v6 story: As a logged-in player, I want to see which friends are online and join or invite them, so that getting a group together takes seconds.
+
+Acceptance criteria (v6 Story 5.6):
+- `presence` Function: a heartbeat every 30 to 60 s; friends show as online, in a match, or offline after 90 s.
+- A "Join" button opens a friend's current room when it is joinable.
+- Invites to a room arrive within about 10 s while in menus and expire after 10 minutes.
+- The scheduled `cleanup` Function removes stale rooms, signals, presence and invites.
+"""
+verify = "A friend shows online within a heartbeat, and an invite arrives in under 10 s and expires after 10 minutes."
+covers = ["R4"]
+after = [5]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "5-6-presence-and-invites"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Quick phrases"
+description = """
+Players can send a few bilingual quick phrases instead of free-text chat.
+
+v6 story: As a player, I want a few quick phrases, so that I can talk to my team without free-text chat.
+
+Acceptance criteria (v6 Story 5.7):
+- A small wheel or key set with a few phrases, such as "¡Vamos!", "Cubrime" and "Gracias", each with Spanish and English text.
+- Phrases go over the `events` channel with a per-player rate limit on the host.
+- No free-text chat, as decided.
+"""
+verify = "A quick phrase shows to teammates in each player's language, and spamming it is rate-limited."
+covers = ["R5"]
+after = ["4.2"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "5-7-quick-phrases"

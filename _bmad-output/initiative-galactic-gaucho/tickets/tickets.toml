@@ -1,0 +1,48 @@
+# The initiative's epics, in build order (from the v6 epics.md "Recommended order").
+# `id` is the v6 epic number and is permanent.
+
+[[epic]]
+id = 1
+slug = "epic-network-spike-and-netcode-foundation"
+title = "Network spike and netcode foundation"
+description = "A room creator's browser hosts a 6-player match with Netlify only for signaling, proven by measurement before the game is built on it."
+covers = ["R1", "R2", "R3", "R4", "R18", "R19", "R20", "R21"]
+
+[[epic]]
+id = 2
+slug = "epic-first-person-controller-and-combat"
+title = "First-person controller and combat"
+description = "Both sides' full kits are playable and synced across the network on placeholder art."
+covers = ["R5", "R6", "R7", "R8", "R19", "R23"]
+after = [{ epic = 1, needs = "the go decision from the network spike and the host, transport and simulation foundation" }]
+
+[[epic]]
+id = 4
+slug = "epic-multiplayer-modes"
+title = "Multiplayer modes"
+description = "Groups of 2 to 6 play complete Team Deathmatch and Truco matches from lobby to results."
+covers = ["R3", "R10", "R11", "R19", "R23"]
+after = [{ epic = 2, needs = "the combat kits and the blockout combat build" }]
+
+[[epic]]
+id = 5
+slug = "epic-identity-and-social"
+title = "Identity and social"
+description = "A group of friends gets together in under 60 seconds with names, saved characters, room links and codes, accounts and friends."
+covers = ["R12", "R13", "R14", "R15", "R16"]
+after = [{ epic = 1, needs = "the room and signaling Functions" }]
+
+[[epic]]
+id = 3
+slug = "epic-story-intro-part-one"
+title = "Story intro (part one)"
+description = "An offline intro of 5 to 8 minutes teaches every control without instruction screens."
+covers = ["R9", "R18"]
+after = [{ epic = 2, needs = "the controller, weapons, destruction and explorer-ready energy pistol" }]
+
+[[epic]]
+id = 6
+slug = "epic-content-and-presentation"
+title = "Content and presentation"
+description = "The demo looks and sounds finished in Spanish and English, within the performance budgets."
+covers = ["R5", "R8", "R17", "R18", "R19", "R22"]

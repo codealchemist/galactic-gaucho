@@ -1,0 +1,139 @@
+# Stories in build order, migrated from the v6 epics.md (archive-v6/epics.md).
+# `id` is the v6 story number; `v6_key` keeps the v6 key for search.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Intro controller, checkpoints, prompts and subtitles"
+description = """
+The offline intro runs scripted beats with checkpoints, short bilingual prompts and subtitles, and interact on E.
+
+v6 story: As a player, I want the intro to guide me with short prompts and subtitles, so that I learn by playing.
+
+Acceptance criteria (v6 Story 3.1):
+- `IntroController` in `sim` runs scripted beats offline on the main thread (no host worker, no network).
+- Checkpoints at beats 4, 6 and 8 (starting values); death returns the player to the last checkpoint.
+- Short on-screen prompts and subtitles from i18n keys, in Spanish and English; no voice lines.
+- Interact and pick up (E), available only in the intro.
+- A debug option jumps to any beat.
+"""
+verify = "Dying after a checkpoint returns the player to it, and switching language changes every prompt and subtitle."
+covers = ["R1", "R2"]
+after = ["2.1"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "3-1-intro-controller-checkpoints-prompts-and-subtitles"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Beats 1 to 3: asado, mate, the son is gone"
+description = """
+The intro opens with Wanchope and Lorenzo at the asado, the trip for the mate and kettle, and Lorenzo gone, teaching look, move, interact and sprint.
+
+v6 story: As a player, I want a calm opening with Wanchope and Lorenzo, so that the story lands before the action starts.
+
+Acceptance criteria (v6 Story 3.2):
+- Beat 1: Wanchope and Lorenzo by the fire with light banter in subtitles; teaches look and move.
+- Beat 2: walk to the house for the mate and kettle; teaches interact.
+- Beat 3: back at the fire, Lorenzo is gone; footprints, noises and lights at the forest edge; teaches sprint.
+- Lengths about 45 s, 30 s and 45 s (starting values).
+"""
+verify = "A player completes beats 1 to 3 using look, move, interact and sprint."
+covers = ["R1"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "3-2-beats-1-to-3-asado-mate-the-son-is-gone"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Beat 4: into the forest"
+description = """
+Beat 4 takes the player into the forest, where fences and branches teach jump, slide and breaking light cover.
+
+v6 story: As a player, I want to push through the forest, so that I learn jump, slide and breaking light cover.
+
+Acceptance criteria (v6 Story 3.3):
+- A scream like Lorenzo's draws the player into the trees.
+- Fences and branches block the path; the player must jump, slide and break light cover to go on.
+- Checkpoint at the start of the beat.
+"""
+verify = "The forest path can only be passed by jumping, sliding and breaking light cover."
+covers = ["R1"]
+after = [1, "2.8"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "3-3-beat-4-into-the-forest"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Alien explorer AI"
+description = """
+Alien explorers patrol, investigate, shoot from cover, strafe and retreat, with a scripted first-fight variant that teaches the bolas combo.
+
+v6 story: As a player, I want aliens that behave like scouts, so that intro fights feel alive.
+
+Acceptance criteria (v6 Story 3.4):
+- Explorers patrol, investigate noises, shoot from cover, strafe and retreat when hurt, using the energy pistol rules.
+- AI runs in `sim` with the seeded RNG, so a fight replays the same from the same seed.
+- A scripted variant for the first fight hides behind trees, then stays in bola range long enough to teach the combo.
+"""
+verify = "A fight replays identically from the same seed, and the scripted explorer stays in bola range long enough to land the combo."
+covers = ["R1"]
+after = ["2.6"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "3-4-alien-explorer-ai"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Beats 5 to 7: ambush, first fight, the alien pistol"
+description = """
+Beats 5 to 7 teach cover, the boleadoras and facón combo, and picking up and firing the energy pistol.
+
+v6 story: As a player, I want my first fight to teach the bolas and facón combo, then hand me the alien's weapon.
+
+Acceptance criteria (v6 Story 3.5):
+- Beat 5: shots from behind the trees; prompt to take cover.
+- Beat 6: the scripted explorer; prompts for boleadoras (Q) and facón (F); checkpoint at the start.
+- Beat 7: Wanchope picks up the energy pistol (E); prompts to fire and manage heat.
+- The gaucho carries only boleadoras and facón before beat 7, and no shotgun in the intro, as decided.
+"""
+verify = "A player clears beats 5 to 7 using cover, boleadoras, facón and the pistol, with no shotgun in the intro."
+covers = ["R1"]
+after = [3, 4, "2.4", "2.5"]
+hitl = false
+risk = "low"
+refine = true
+v6_key = "3-5-beats-5-to-7-ambush-first-fight-the-alien-pistol"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Beats 8 and 9: pressure and the hook"
+description = """
+Beats 8 and 9 mix every tool against two explorers and end part one with the hook, saving completion.
+
+v6 story: As a player, I want a final fight that mixes every tool and an ending that makes me want part two.
+
+Acceptance criteria (v6 Story 3.6):
+- Beat 8: two explorers in a wider clearing; the player can mix pistol, bolas and facón; checkpoint at the start.
+- Beat 9: lights rise beyond the trees and Wanchope keeps searching; an end card for part one, then back to the menu.
+- Intro completion is saved locally and in the profile when logged in.
+- A full run takes 5 to 8 minutes for a first-time player (checked in a playtest).
+"""
+verify = "A first-time player finishes the intro in 5 to 8 minutes in a playtest, and completion is saved."
+covers = ["R1"]
+after = [5]
+hitl = true
+risk = "low"
+refine = true
+v6_key = "3-6-beats-8-and-9-pressure-and-the-hook"

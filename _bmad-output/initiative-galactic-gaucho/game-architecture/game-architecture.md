@@ -1,8 +1,14 @@
+---
+type: architecture
+title: "Galactic Gaucho: game architecture (demo)"
+created: 2026-12-27
+---
+
 # Galactic Gaucho: game architecture (demo)
 
 Dec 27, 2026 · @Bert
 
-This is BMAD step 3, the game architecture: the technical decisions, structure and patterns that coding agents follow so every story fits together. It implements [Galactic Gaucho: game design document (demo)](gdd.md) with all its decisions closed, within the constraints of [the game brief](game-brief.md) and [the technical research](research.md). All architecture decisions were closed on 2026-12-27.
+This is BMAD step 3, the game architecture: the technical decisions, structure and patterns that coding agents follow so every story fits together. It implements [Galactic Gaucho: game design document (demo)](../gdd/gdd.md) with all its decisions closed, within the constraints of [the game brief](../game-brief/game-brief.md) and [the technical research](../research/research.md). All architecture decisions were closed on 2026-12-27.
 
 ## Summary
 

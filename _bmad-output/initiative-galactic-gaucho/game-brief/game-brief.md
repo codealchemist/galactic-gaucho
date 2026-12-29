@@ -1,8 +1,14 @@
+---
+type: brief
+title: "Galactic Gaucho: game brief"
+created: 2026-12-27
+---
+
 # Galactic Gaucho: game brief
 
 Dec 27, 2026 · @Bert
 
-This brief follows the structure of the BMAD Method game brief workflow (game designer agent, preproduction phase). Items still to decide are marked **\[NEEDS CONFIRMATION\]**, and gaps left for the GDD are marked **\[DESIGN-TODO\]**. Technical detail and sources live in the research doc, [Web multiplayer game inspired by Voidbreaker: research](research.md).
+This brief follows the structure of the BMAD Method game brief workflow (game designer agent, preproduction phase). Items still to decide are marked **\[NEEDS CONFIRMATION\]**, and gaps left for the GDD are marked **\[DESIGN-TODO\]**. Technical detail and sources live in the research doc, [Web multiplayer game inspired by Voidbreaker: research](../research/research.md).
 
 ## Executive summary
 
@@ -268,6 +274,6 @@ Bert answered all 15 open questions on December 27, 2026. Still open from those 
 
 **References**
 
-- [Web multiplayer game inspired by Voidbreaker: research](research.md) (all technical sources are listed there)
+- [Web multiplayer game inspired by Voidbreaker: research](../research/research.md) (all technical sources are listed there)
 - [VOID/BREAKER on Steam](https://store.steampowered.com/app/2615540)
 - [BMAD game brief workflow instructions (mirror)](https://digital-be.b2bweb.nexxon.ro/bmad/bmm/workflows/1-analysis/game-brief/instructions.md) and [BMGD workflows reference](https://game-dev-studio-docs.bmad-method.org/reference/workflows/)

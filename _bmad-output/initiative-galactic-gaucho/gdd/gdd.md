@@ -1,8 +1,14 @@
+---
+type: gdd
+title: "Galactic Gaucho: game design document (demo)"
+created: 2026-12-27
+---
+
 # Galactic Gaucho: game design document (demo)
 
 Dec 27, 2026 · @Bert
 
-This GDD follows the BMAD Method game module’s GDD workflow (sections from the create-gdd workflow plus the shooter game-type sections: weapon systems, aiming and accuracy, enemy AI patterns, level and arena design, multiplayer considerations). It builds on [Galactic Gaucho: game brief](game-brief.md), whose 15 answered questions it treats as decided, and on [the technical research](research.md). Numbers marked **starting value** are first-pass tuning for playtests; items marked **\[OPEN\]** still need Bert’s decision.
+This GDD follows the BMAD Method game module’s GDD workflow (sections from the create-gdd workflow plus the shooter game-type sections: weapon systems, aiming and accuracy, enemy AI patterns, level and arena design, multiplayer considerations). It builds on [Galactic Gaucho: game brief](../game-brief/game-brief.md), whose 15 answered questions it treats as decided, and on [the technical research](../research/research.md). Numbers marked **starting value** are first-pass tuning for playtests; items marked **\[OPEN\]** still need Bert’s decision.
 
 ## Goals and background context
 

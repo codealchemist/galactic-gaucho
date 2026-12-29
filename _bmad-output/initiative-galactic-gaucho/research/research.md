@@ -1,3 +1,9 @@
+---
+type: research
+title: "Web multiplayer game inspired by Voidbreaker: research"
+created: 2026-12-27
+---
+
 # Web multiplayer game inspired by Voidbreaker: research
 
 Dec 27, 2026 · @Bert

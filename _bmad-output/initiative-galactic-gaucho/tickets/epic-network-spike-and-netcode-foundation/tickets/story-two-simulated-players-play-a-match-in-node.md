@@ -10,7 +10,7 @@ context:
   - _bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md
   - _bmad-output/initiative-galactic-gaucho/gdd/gdd.md
 after: []
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---

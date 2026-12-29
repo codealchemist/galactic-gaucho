@@ -21,6 +21,8 @@ risk: medium
 
 The game's foundation runs end to end without a browser: a host loop and two clients play a short match in Node, connected through the protocol over a simulated network.
 
+- **Visual style first (Sally, bmad-agent-ux-designer):** before the build, Sally writes `DESIGN.md` with the game's palette, lighting, the welcome scene's composition and the logo, plus an HTML or SVG mock of the welcome screen. `DESIGN.md` is Amelia's spec for the scene.
+- **Plan checkpoint:** Bert approves the mock, and the short list of asset packs, before Amelia starts building. Nothing in this story is built until he does.
 - **Workspace:** the npm workspaces, strict TypeScript, Vite with Preact, Vitest, Playwright and i18next from the architecture's repository layout, runnable from a clean clone.
 - **Simulation:** the framework-free `sim` package steps a `World` of plain component arrays at 60 Hz, with Rapier capsules moving on a flat test plane and every number read from `balance.json`.
 - **Protocol:** the `Transport` interface, binary input and snapshot codecs, JSON event codecs, snapshot deltas and the network simulator.
@@ -30,6 +32,9 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 
 ## Requirements
 
+- **R31 — Design doc:** Before the build starts, the repository shall include a `DESIGN.md` that sets the palette, lighting, the welcome scene's composition and the logo.
+- **R31 — Mock approved:** Before the build starts, Bert shall approve an HTML or SVG mock of the welcome screen, recorded in the story's Notes.
+- **R31 — Scene follows the design:** The welcome scene shall use the palette, lighting and composition set in `DESIGN.md`.
 - **R7 — Fixed step:** The `sim` package shall step a `World` at a fixed 60 Hz in Node.
 - **R7 — Determinism:** WHEN the same inputs run twice from the same seed, the `sim` package shall produce the same state after 600 ticks.
 - **R7 — No outside imports:** IF code in `sim` imports the DOM, Three.js or network code, THEN lint shall fail.
@@ -58,6 +63,8 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
+| R31 | Plan checkpoint, before any build | `DESIGN.md` and the welcome-screen mock exist, and the Notes record Bert's approval of the mock and the asset packs | Plan review by Bert |
+| R31 | The built welcome screen next to the approved mock | Same palette, lighting and composition | Review by Bert at the pull request |
 | R7 | Same seed and inputs, two runs of 600 ticks | Identical world state | Vitest |
 | R7 | A `sim` file importing `three` or calling `Math.random` | Lint error | Negative lint test |
 | R12, R13 | Host and two clients over the network simulator, 100 ms latency, 2% loss | 30 snapshots per second; predicted players match the host within one tick | Vitest in Node |
@@ -81,6 +88,7 @@ Verify: npm test runs a host and two clients over the network-simulator Transpor
 - Decision: 2026-12-29, Bert chose on a call to add a minimal welcome screen and a deployable build to this story, so he can set up Netlify before story 5. The key art is still to be decided; the screen ships with a placeholder.
 - Decision: 2026-12-29, Bert chose on a call that the welcome screen's art is a live low-poly Three.js scene (the pampa at sunset with a flying saucer), built from free-license packs in the game's style, with a still of it as the link preview image. Original art only. This replaces the placeholder image. Bert approving the packs makes this story need him (hitl).
 - Story 6.1's full licence review still comes later; this story only uses the short list Bert approves here.
+- Decision: 2026-12-29, Bert chose on a call that Sally (bmad-agent-ux-designer) goes first: she writes `DESIGN.md` (palette, lighting, scene composition, logo) and an HTML or SVG mock of the welcome screen. Bert approves the mock at a plan checkpoint before Amelia builds.
 - Build: 2026-12-29, Bert chose that the whole story, the welcome scene included, goes to a Claude agent (`agent:claude`) through BranchValet and is built with Amelia (bmad-agent-dev), not with Codex or an image prompt.
 - Prerequisite for story 5: this story's web app is the first build that can be deployed; once it is merged, Bert sets up the Netlify site (his decision, 2026-12-29).
 - Merged from v6 stories 1.1, 1.2 and 1.3 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.

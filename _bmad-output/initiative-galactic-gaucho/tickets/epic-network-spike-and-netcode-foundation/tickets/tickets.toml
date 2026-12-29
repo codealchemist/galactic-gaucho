@@ -13,6 +13,7 @@ invariants = ["C4", "C5", "C7", "C9"]
 context = ["_bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md", "_bmad-output/initiative-galactic-gaucho/gdd/gdd.md"]
 after = []
 hitl = true
+plan_checkpoint = true
 risk = "medium"
 refine = true
 v6_key = "1-1-repository-and-workspace-setup"

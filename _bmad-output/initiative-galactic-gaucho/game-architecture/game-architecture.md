@@ -124,7 +124,7 @@ Every handshake carries a protocol version; mismatched clients are refused with 
 | --- | --- | --- | --- |
 | `Input` | Client → host | 60 Hz, last 3 inputs redundantly | Tick, buttons, view angles, render time for lag compensation, last snapshot acked |
 | `Snapshot` | Host → client | 30 Hz | Tick, delta from the client’s last acked snapshot: player states, projectiles, statuses |
-| `FullState` | Host → client | On join, to a newly named backup, and on a client's request after a state-hash mismatch | The whole world, chunked under the size limit |
+| `FullState` | Host → client | On join, to a newly named backup, and on a client's request after a state-hash mismatch | The dynamic state as a diff against the map's initial state (players, scores, timers, broken props, statuses), chunked under the size limit |
 | `Fire` | Event in `Input` | On fire | Weapon, shot time, spread seed (shotgun) |
 | Game events | Host → all | On change | See the events channel above |
 
@@ -159,7 +159,8 @@ About 15 to 30 KB/s down per client and 0.7 to 1.4 Mbit/s up for a 6-player host
 
 - Signaling through Netlify Functions + Blobs with non-trickle ICE: each side gathers candidates (capped at about 2 s) and posts one SDP; clients poll every 0.5 to 1 s while connecting.
 - ICE servers: public STUN plus TURN credentials minted per session by a Function.
-- Late joiners connect the same way and receive a `FullState`.
+- Late joiners connect the same way and receive a `FullState`: since every client loads the map itself, it holds only what changed since the map's initial state.
+- **Map versioning (decided 2026-12-29):** every map file carries a version and a content hash. The room record stores both when the room is created, and the handshake carries them; a client whose map version or hash differs is refused with a message naming the room's map version, so no one plays on a different version of the map.
 
 ## Netlify backend
 
@@ -182,7 +183,7 @@ Netlify Functions (v2) are the only code with access to Blobs; the browser never
 
 | Store | Key pattern | Value | Lifetime |
 | --- | --- | --- | --- |
-| `rooms` | `rooms/<code>` | Mode, score target, duel phase on or off, players with side and loadout, host id, backup host id, status; created-at in metadata | 30 min after the match ends or 2 h idle |
+| `rooms` | `rooms/<code>` | Mode, score target, duel phase on or off, map id with version and content hash, players with side and loadout, host id, backup host id, status; created-at in metadata | 30 min after the match ends or 2 h idle |
 | `signal` | `signal/<code>/<from>-<to>/<offer\|answer>/<seq>` | One SDP per key (append only) | Minutes; deleted with the room |
 | `profiles` | `profiles/<playerId>` | Name, tag, gaucho loadout, alien loadout, version | Until the player deletes the account |
 | `friends` | `friends/<a>/<b>`, `friends/requests/<to>/<from>`, `blocks/<a>/<b>` | One key per edge | Until removed |

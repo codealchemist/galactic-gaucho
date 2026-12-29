@@ -32,7 +32,9 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 - R11 (parent R1) — Signaling: WHEN a client connects to the host, the `signal` Function shall relay one SDP offer and one SDP answer for that peer pair through Blobs.
 - R12 (parent R1) — Snapshots: WHILE a match runs, the host shall send each client a snapshot 30 times per second.
 - R13 (parent R1) — Prediction: WHILE a client plays, the client shall predict its own player from local inputs and reconcile it with each snapshot.
-- R14 (parent R1) — Late join: WHEN a player joins a running match, the host shall send that player a full state of the world.
+- R14 (parent R1) — Late join: WHEN a player joins a running match, the host shall send that player a full state built as a diff against the map's initial state.
+- R29 (parent R1) — Map identity: WHEN the room creator sets up a room, the `rooms` Function shall record the map's version and content hash in the room record.
+- R30 (parent R1) — Map mismatch: IF a joining client's map version or content hash differs from the room's, THEN the client shall be refused with a message that names the map version the room uses.
 - R2 (parent R2) — Hidden host tab: WHILE the host tab is hidden, the host shall keep sending snapshots 30 times per second.
 - R15 (parent R2) — Hidden tab fallback: IF the host's snapshot rate falls below 30 per second while its tab is hidden, THEN the spike report shall name a fallback for Bert to approve.
 - R22 (parent R2) — Worker tick while hidden: WHILE the host tab is hidden, the host worker shall keep its fixed 60 Hz simulation tick.
@@ -88,6 +90,7 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 ## Notes
 
 - Decision: 2026-12-27, Bert chose browser-to-browser play hosted in the room creator's browser, with no server, for the demo.
+- Decision: 2026-12-29, Bert chose on a call that a late joiner gets a diff from the map's initial state, and that every map carries a version and content hash so no client joins on a different map.
 - Decision: 2026-12-29, Bert chose on a call to replace the full state every 2 s with complete deltas and a state hash, with two sync modes the host fixes for the whole room (all clients, or one lowest-latency backup), to compare with real players.
 - Decision: 2026-12-29, the game architecture's Host migration section and `FullState` row now follow the complete deltas, state hash and two sync modes, replacing the full state every 2 s.
 - Decision: 2026-12-29, Bert chose on a call that story 6 measures whether the host's Web Worker keeps its tick rate with the host tab hidden, and story 7 adds host migration when the host tab goes to the background and the host slows down, as the fallback (worker as the base, migration as plan B).

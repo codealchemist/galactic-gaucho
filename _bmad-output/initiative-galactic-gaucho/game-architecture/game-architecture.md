@@ -34,7 +34,7 @@ Versions are the latest published on npm on 2026-12-27; pin exact versions in th
 
 | Area | Choice | Version | Why |
 | --- | --- | --- | --- |
-| Language | TypeScript (strict mode) | 7.1.2 | Bert’s stack; one language for client, simulation, functions and tests |
+| Language | TypeScript (strict mode) | 6.0.3 | Bert’s stack; one language for client, simulation, functions and tests. Pinned to the newest version typescript-eslint supports (8.79.0 supports `>=4.8.4 <6.1.0`), decided by Bert on 2026-12-30 instead of 7.1.2; move to TypeScript 7 once a typescript-eslint release supports it |
 | Build and dev server | Vite | 8.4.6 | Bert’s stack (Horizon Shelter); fast builds, Web Worker and WASM support |
 | Rendering | Three.js (WebGLRenderer first; WebGPURenderer behind a flag) | 0.188.0 | Bert’s stack; WebGL 2 runs everywhere targeted |
 | Physics | Rapier, `@dimforge/rapier3d-compat` (WASM bundled for easy worker loading) | 0.21.0 | Same engine in worker and client; deterministic setup and snapshots |

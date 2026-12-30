@@ -14,7 +14,10 @@ export default defineConfig({
         throw new Error('Unlicensed asset: ' + id)
       }
     },
-    transformIndexHtml(html) { return html.replace('%GAME_TITLE%', es.title) },
+    transformIndexHtml(html) {
+      // Link previews need an absolute image address. Netlify sets URL during its builds.
+      return html.replace('%GAME_TITLE%', es.title).replace('%SITE_URL%', process.env.URL ?? '')
+    },
   }],
   build: {
     rolldownOptions: {

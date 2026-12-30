@@ -3,7 +3,7 @@ import { createWorld, fixedLoop, type World } from '../src/sim/world'
 import { buttons } from '../src/shared/input'
 import { createHost, createClient } from '../src/client/net/match'
 import { simulatedLink } from '../src/protocol/transport'
-import { decodeEvent, encodeEvent, protocolVersion } from '../src/protocol/codec'
+import { decodeEvent, decodeSnapshot, encodeEvent, encodeInput, protocolVersion } from '../src/protocol/codec'
 
 function distance(a: World['position'][number], b: World['position'][number]) {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
@@ -107,4 +107,48 @@ test('a host that starts immediately acknowledges delayed commands by input tick
   expect(world.position[0].z).toBeCloseTo(start - 6, 2)
   host.physics.free()
   world.physics.free()
+})
+
+test('a client recovers after its inputs are lost for longer than the host input window', async () => {
+  const host = await createWorld(1, 9)
+  const world = await createWorld(1, 9)
+  const link = simulatedLink({ ...conditions, loss: 0 })
+  const tick = createHost(host, [link.host])
+  const client = createClient(world, 0, link.client)
+  const send = link.client.sendUnreliable
+  function play(frames: number) {
+    for (let frame = 0; frame < frames; frame++) {
+      client.move({ buttons: buttons.forward, yaw: 0, pitch: 0, renderTime: 0 })
+      tick()
+      link.advance(1000 / 60)
+    }
+  }
+  play(30)
+  link.client.sendUnreliable = () => {}
+  play(90)
+  const stalled = host.position[0].z
+  link.client.sendUnreliable = send
+  play(60)
+  expect(host.position[0].z).toBeLessThan(stalled - 4)
+  // About twelve ticks of round trip stay predicted, at a tenth of a metre each.
+  expect(distance(world.position[0], host.position[0])).toBeLessThan(1.5)
+  host.physics.free()
+  world.physics.free()
+})
+
+test('a player keeps its aim in snapshots while the host waits for inputs', async () => {
+  const host = await createWorld(1, 9)
+  const link = simulatedLink({ ...conditions, latencyMs: 0, loss: 0 })
+  const tick = createHost(host, [link.host])
+  const aims: number[][] = []
+  link.client.onMessage(data => {
+    if (typeof data !== 'string') aims.push(decodeSnapshot(data).players.flatMap(p => [p.yaw, p.pitch]))
+  })
+  link.client.sendReliable(encodeEvent({ type: 'hello', version: protocolVersion }))
+  link.client.sendUnreliable(encodeInput({ ack: 0, inputs: [{ tick: 1, buttons: 0, yaw: 900, pitch: 45, renderTime: 0 }] }))
+  link.advance(0)
+  for (let i = 0; i < 4; i++) tick()
+  link.advance(0)
+  expect(aims).toEqual([[900, 45], [900, 45]])
+  host.physics.free()
 })

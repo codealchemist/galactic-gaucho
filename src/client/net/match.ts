@@ -28,6 +28,9 @@ export function createHost(world: World, links: Transport[]) {
       } else if (peer.ready) {
         const packet = decodeInput(data)
         if (history.has(packet.ack)) peer.ack = Math.max(packet.ack, peer.ack)
+        // After an outage longer than the input window, resume at the client's clock.
+        const oldest = packet.inputs[0].tick
+        if (!peer.queued.size && oldest > peer.consumed + balance.tickRate) peer.consumed = oldest - 1
         for (const input of packet.inputs) {
           if (input.tick > peer.consumed && input.tick <= peer.consumed + balance.tickRate) {
             peer.queued.set(input.tick, input)
@@ -53,9 +56,10 @@ export function createHost(world: World, links: Transport[]) {
     if (world.tick % (balance.tickRate / balance.snapshotRate)) return
     const players = world.position.map((p, id) => {
       const v = world.velocity[id]
+      const aim = peers[id]?.last
       return {
         id, x: mm(p.x), y: mm(p.y), z: mm(p.z), vx: mm(v.x), vy: mm(v.y), vz: mm(v.z),
-        yaw: inputs[id]?.yaw ?? 0, pitch: inputs[id]?.pitch ?? 0, health: world.health[id], status: 0,
+        yaw: aim?.yaw ?? 0, pitch: aim?.pitch ?? 0, health: world.health[id], status: 0,
       }
     })
     const snapshot = { tick: world.tick, ack: 0, players }

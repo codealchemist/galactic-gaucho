@@ -1,0 +1,110 @@
+import { expect, test, vi } from 'vitest'
+import { createWorld, fixedLoop, type World } from '../src/sim/world'
+import { buttons } from '../src/shared/input'
+import { createHost, createClient } from '../src/client/net/match'
+import { simulatedLink } from '../src/protocol/transport'
+import { decodeEvent, encodeEvent, protocolVersion } from '../src/protocol/codec'
+
+function distance(a: World['position'][number], b: World['position'][number]) {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+}
+
+const conditions = { latencyMs: 100, jitterMs: 0, loss: 0.02, seed: 23 }
+
+test('an older handshake receives a reload event and no state', async () => {
+  const world = await createWorld(1, 5)
+  const link = simulatedLink(conditions)
+  const tick = createHost(world, [link.host])
+  const messages: unknown[] = []
+  link.client.onMessage(data => messages.push(typeof data === 'string' ? decodeEvent(data) : data))
+  link.client.sendReliable(encodeEvent({ type: 'hello', version: protocolVersion - 1 }))
+  link.advance(100)
+  tick()
+  tick()
+  link.advance(100)
+  expect(messages).toEqual([{ type: 'reload' }])
+  world.physics.free()
+})
+
+test('two predicting clients stay within one tick over 600 ticks with 100 ms latency and 2% loss', async () => {
+  const host = await createWorld(2, 42)
+  const worlds = await Promise.all([createWorld(2, 42), createWorld(2, 42)])
+  const links = worlds.map((_, id) => simulatedLink({ ...conditions, seed: conditions.seed + id }))
+  const sends = links.map(link => vi.spyOn(link.host, 'sendUnreliable'))
+  const advance = fixedLoop(createHost(host, links.map(link => link.host)))
+  const clients = worlds.map((world, id) => createClient(world, id, links[id].client))
+  const predictions = worlds.map(() => [] as World['position'])
+  try {
+    // Start the host six network ticks plus two redundant input ticks behind.
+    // Compare at matching ticks, before the corresponding snapshot can arrive.
+    for (let frame = 1; frame <= 608; frame++) {
+      if (frame <= 600) clients.forEach((client, id) => {
+        client.move({
+          buttons: (frame <= 300) === (id === 0) ? buttons.forward : buttons.back,
+          yaw: 0, pitch: 0, renderTime: Math.round(frame * 1000 / 60),
+        })
+        predictions[id][frame] = worlds[id].position[id]
+      })
+      for (const link of links) link.advance(1000 / 60)
+      if (frame <= 8) continue
+      advance(1000 / 60)
+      for (const id of [0, 1]) {
+        const error = distance(predictions[id][host.tick], host.position[id])
+        expect(error).toBeLessThanOrEqual(0.1)
+        if (host.tick % 60 === 0) expect(sends[id]).toHaveBeenCalledTimes(host.tick / 2)
+        if (host.tick === 300) expect(Math.abs(host.position[id].z)).toBeGreaterThan(29)
+      }
+    }
+    expect(host.tick).toBe(600)
+    clients.forEach((client, id) => {
+      expect(links[id].dropped).toBeGreaterThan(0)
+      expect(client.acknowledged).toBeGreaterThan(580)
+      expect(worlds[id].tick).toBe(600)
+      expect(distance(worlds[id].position[id], host.position[id])).toBeLessThanOrEqual(0.1)
+    })
+  } finally {
+    for (const world of [host, ...worlds]) world.physics.free()
+  }
+})
+
+test('reconciliation corrects drift and replays the unacknowledged turn', async () => {
+  const host = await createWorld(1, 5)
+  const world = await createWorld(1, 5)
+  const link = simulatedLink({ ...conditions, loss: 0 })
+  const tick = createHost(host, [link.host])
+  const client = createClient(world, 0, link.client)
+  const command = { buttons: buttons.forward, yaw: 0, pitch: 0, renderTime: 0 }
+  client.move(command)
+  client.move(command)
+  link.advance(100)
+  tick()
+  tick()
+  world.position[0].z += 4
+  client.move({ ...command, buttons: buttons.right })
+  expect(world.position[0].z).toBeGreaterThan(3)
+  link.advance(100)
+  expect(client.acknowledged).toBe(2)
+  expect(world.tick).toBe(3)
+  expect(world.position[0].z).toBeCloseTo(host.position[0].z, 2)
+  expect(world.position[0].x).toBeCloseTo(0.1)
+  host.physics.free()
+  world.physics.free()
+})
+
+test('a host that starts immediately acknowledges delayed commands by input tick', async () => {
+  const host = await createWorld(1, 9)
+  const world = await createWorld(1, 9)
+  const link = simulatedLink({ ...conditions, loss: 0 })
+  const tick = createHost(host, [link.host])
+  const client = createClient(world, 0, link.client)
+  const start = host.position[0].z
+  for (let frame = 0; frame < 60; frame++) {
+    client.move({ buttons: buttons.forward, yaw: 0, pitch: 0, renderTime: 0 })
+    tick()
+    link.advance(1000 / 60)
+  }
+  expect(host.position[0].z).toBeLessThan(start - 5)
+  expect(world.position[0].z).toBeCloseTo(start - 6, 2)
+  host.physics.free()
+  world.physics.free()
+})

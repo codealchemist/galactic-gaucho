@@ -4,10 +4,8 @@ ticket: 1
 issue: 6
 interactive: false
 review: "none"
-status: blocked
+status: in-progress
 baseline_revision: "2a2512c6565cba2e107c3c23454a723fe7e69f23"
-blocked_at: "2026-12-30"
-blocked_reason: "The dispatcher requires joint approval of the complete package request and the existing npm overrides before installation."
 ---
 
 ## Dependency checkpoint

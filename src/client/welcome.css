@@ -1,0 +1,99 @@
+@font-face {
+  font-family: "Alfa Slab One";
+  src: url(/assets/alfa-slab-one-latin-400-normal.woff2);
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url(/assets/nunito-latin-700-normal.woff2);
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url(/assets/nunito-latin-800-normal.woff2);
+  font-weight: 800;
+  font-display: swap;
+}
+:root {
+  --ink: #1d1726;
+  --scrim: #1d1726b3;
+  color: #fff3dc;
+  font: 700 16px/1.35 Nunito, sans-serif;
+}
+main { text-align: center; padding: 0 16px; }
+#landscape, canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+#landscape { background: url(/welcome.jpg) 55% center/cover no-repeat; z-index: -1; }
+.languages {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 100px;
+  background: var(--scrim);
+}
+button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: inherit;
+  min-width: 52px;
+  min-height: 44px;
+  font: 800 14px/1 Nunito, sans-serif;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+button[aria-pressed=true] { background: #74acdf; color: var(--ink); }
+button:focus-visible { outline: 3px solid #4ff0d2; outline-offset: 2px; }
+header { padding-top: max(94px, 11vh); }
+h1 {
+  margin: auto;
+  font: 400 clamp(44px, min(9vw, 12vh), 112px)/.95 "Alfa Slab One", Georgia, serif;
+  letter-spacing: .01em;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 6px #1d172699, 0 14px 30px #1d172680;
+}
+h1 span { display: inline-block; position: relative; }
+svg { position: absolute; left: 50%; top: -.42em; width: .8em; transform: translateX(-50%); }
+p {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 10px 16px;
+  max-width: 36ch;
+  font-size: clamp(16px, 2.2vw, 22px);
+  text-wrap: balance;
+  background: var(--scrim);
+  border-radius: 12px;
+}
+@media (max-width: 899px) {
+  h1 { max-width: 6em; font-size: clamp(44px, min(12vw, 8vh), 70px); }
+}
+@media (max-height: 620px) {
+  header { padding-top: 46px; }
+  h1 { max-width: none; font-size: clamp(44px, 6vw, 54px); }
+  p { position: fixed; bottom: 5%; left: 50%; transform: translateX(-50%); width: min(80vw, 36ch); }
+}
+@media (max-width: 620px) and (max-height: 620px) {
+  header { padding-top: 82px; }
+  h1 { max-width: 6em; }
+}
+@media (max-width: 899px) and (min-height: 621px), (max-width: 620px) {
+  svg { left: 154%; top: -.25em; }
+}
+@media (min-width: 900px) and (max-width: 1250px) {
+  h1 { font-size: clamp(44px, 7.6vw, 10vh); }
+  p { font-size: max(16px, 1.6vw); }
+}
+@media (max-width: 899px) and (max-height: 790px) {
+  p { position: fixed; bottom: 5%; left: 50%; transform: translateX(-50%); width: min(80vw, 36ch); }
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+  #landscape { background-position: 81% center; }
+}
+@media (max-aspect-ratio: 4/5) {
+  #landscape { background-image: url(/welcome-portrait.jpg); background-position: 61% center; }
+}

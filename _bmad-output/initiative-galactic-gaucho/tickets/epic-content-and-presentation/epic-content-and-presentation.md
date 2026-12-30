@@ -31,6 +31,7 @@ Every placeholder is replaced, the demo meets its frame rate, download and load 
 - R4 (parent R18): Every string checked in Spanish and English.
 - R5 (parent R19): The demo meets every performance budget, recorded in `docs/performance.md`.
 - R6 (parent R8): The asset pipeline pre-fractures breakable props.
+- R8 (parent R22): A visual polish pass raises quality inside the stylized low-poly style: lighting, post-processing, shaders, quality settings, final key art and the final link preview image.
 - R7 (parent R19): Players can install the game as an app, with its files cached so repeat visits load faster and a new release always replaces the cached copy.
 
 ## Constraints
@@ -58,6 +59,7 @@ Every placeholder is replaced, the demo meets its frame rate, download and load 
 
 ## Notes
 
+- Decision: 2026-12-30, Bert chose stylized low poly as the game's final style: start simple and improve later inside the same style. The polish pass is story 6.12, after the asset pipeline, the team map and the menus; the language and performance pass now waits on it.
 - Decision: 2026-12-29, Bert chose to put installing the game as an app (manifest, service worker, install button) in this epic as story 6.11, after the asset pipeline and the menus, because caching depends on how assets are packaged; the language and performance pass now waits on it.
 - Open question: the exact UI style for menus and the HUD is Bert's to choose before story 6.9.
 - Assumption: the stories are carried over from v6 as thin entries with their full criteria; refine them with Sofia when the epic starts.

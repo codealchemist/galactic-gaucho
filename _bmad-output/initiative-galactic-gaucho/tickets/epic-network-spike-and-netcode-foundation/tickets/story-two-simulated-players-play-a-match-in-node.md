@@ -9,6 +9,9 @@ invariants: [C4, C5, C7, C9]
 context:
   - _bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md
   - _bmad-output/initiative-galactic-gaucho/gdd/gdd.md
+  - _bmad-output/initiative-galactic-gaucho/design/DESIGN.md
+  - _bmad-output/initiative-galactic-gaucho/design/mockups/welcome-screen.html
+  - docs/assets.md
 after: []
 refined: true
 hitl: true

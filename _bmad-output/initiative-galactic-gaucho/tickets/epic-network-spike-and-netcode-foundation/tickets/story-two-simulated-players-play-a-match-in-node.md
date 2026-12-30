@@ -94,6 +94,7 @@ Verify: npm test runs a host and two clients over the network-simulator Transpor
 - Decision: 2026-12-29, Bert chose on a call that Sally (bmad-agent-ux-designer) goes first: she writes `DESIGN.md` (palette, lighting, scene composition, logo) and an HTML or SVG mock of the welcome screen. Bert approves the mock at a plan checkpoint before Amelia builds.
 - Build: 2026-12-29, Bert chose that the whole story, the welcome scene included, goes to a Claude agent (`agent:claude`) through BranchValet and is built with Amelia (bmad-agent-dev), not with Codex or an image prompt.
 - Decision: 2026-12-30, plan checkpoint approved. Bert approved `DESIGN.md`, the mock in `design/mockups/welcome-screen.html` and the short list in `docs/assets.md` by merging PR #4, so Amelia can start building.
+- Decision: 2026-12-30, Bert chose to use only Kenney's Nature Kit for the grass, rocks and bushes, without the Quaternius pack, whose models are all textured.
 - Person's step (after): Bert compares the built welcome screen with the approved mock in this story's pull request.
 - Prerequisite for story 5: this story's web app is the first build that can be deployed; once it is merged, Bert sets up the Netlify site (his decision, 2026-12-29).
 - Merged from v6 stories 1.1, 1.2 and 1.3 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.

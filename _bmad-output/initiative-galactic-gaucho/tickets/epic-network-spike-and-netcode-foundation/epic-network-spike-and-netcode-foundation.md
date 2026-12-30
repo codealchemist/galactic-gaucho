@@ -52,7 +52,7 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 - R5 (parent R18) — Localization: The web app shall take every user-facing string from an i18n key that has `es` and `en` values.
 - R6 (parent R20) — Preview isolation: The Functions shall prefix every Blobs key with the deploy context.
 - R18 (parent R1) — Request caps: IF a request to a Function exceeds its per-player or per-IP cap, THEN the Function shall refuse it with an error code.
-- R7 (parent R21) — Shared simulation: The `sim` package shall run the same rules in the host worker, the client and Node tests.
+- R7 (parent R21) — Shared simulation: The simulation in `src/sim` shall run the same rules in the host worker, the client and Node tests.
 - R19 (parent R21) — Protocol version: IF a client's protocol version differs from the host's, THEN the host shall refuse that client with a reload message.
 - R20 (parent R21) — Message size: The protocol shall keep every DataChannel message under 1,200 bytes.
 - R8 (parent R19) — Spike measurements: WHEN the 6-player bot test runs, the test shall record host tick time, snapshot rate, snapshot size, round-trip time, bandwidth per client, host uplink and the share of connections that used TURN in `docs/network-spike.md`.
@@ -63,7 +63,7 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 - C2 (parent C2): No paid central game server.
 - C4 (parent C4): Every gameplay number lives in `balance.json`.
 - C5 (parent C5): No literal user-facing strings; `es` and `en` for every key.
-- C7 (parent C7): The package dependency rule.
+- C7 (parent C7): The module dependency rule.
 - C8 (parent C8): Functions validate with zod, use strong consistency and a per-deploy-context key prefix.
 - C9 (parent C9): One story per pull request, with tests.
 
@@ -90,6 +90,7 @@ Each line is one EARS clause. R1 to R8 keep their ids from the migration; R9 to 
 
 ## Notes
 
+- Decision: 2026-12-30, Bert chose one root `package.json` without npm workspaces. The simulation stays isolated from the browser through its own tsconfig without the DOM library, a lint import rule and Vitest in a Node environment, so it runs and is tested in Node alone.
 - Decision: 2026-12-29, Bert chose on a call to add a minimal welcome screen with a placeholder key-art slot and a deployable build to story 1 (R31), so Netlify gets set up before story 5.
 - Decision: 2026-12-29, Bert chose the welcome art: a live low-poly Three.js scene of the pampa at sunset with a flying saucer, from free-license packs he approves, with a still of it as the link preview image.
 - Decision: 2026-12-27, Bert chose browser-to-browser play hosted in the room creator's browser, with no server, for the demo.

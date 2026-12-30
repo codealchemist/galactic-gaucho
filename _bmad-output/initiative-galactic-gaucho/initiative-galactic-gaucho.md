@@ -57,7 +57,7 @@ Requirement lines follow the GDD and architecture; the v6 epics.md "Requirements
 - C4 (Architecture Rules for coding agents): Every gameplay number lives in `balance.json`; code never hard-codes one.
 - C5 (Architecture Rules for coding agents): No literal user-facing strings: every string is an i18n key with `es` and `en` values.
 - C6 (Architecture Rules for coding agents): No asset without a licence entry in the manifest.
-- C7 (Architecture Dependency rule): `sim` imports only `shared` and Rapier; `net` only `shared`; Functions only `shared`; no DOM, Three.js or network code in `sim`.
+- C7 (Architecture Dependency rule): `src/sim` imports only `src/shared` and Rapier; `src/protocol` only `src/shared`; Functions only `src/shared`; no DOM, Three.js or network code in `src/sim`, enforced by its own tsconfig without the DOM library, a lint import rule and Node-only tests (one root `package.json`, no workspaces, decided 2026-12-30).
 - C8 (Architecture Rules for coding agents): Functions validate every input with zod schemas, use strong consistency and a per-deploy-context key prefix.
 - C9 (Architecture Rules for coding agents): One story per pull request, with tests added or updated.
 

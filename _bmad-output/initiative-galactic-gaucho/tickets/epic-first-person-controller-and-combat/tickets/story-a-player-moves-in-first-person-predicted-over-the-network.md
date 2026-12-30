@@ -70,4 +70,5 @@ Verify: two pages in a room under the network simulator at 100 ms latency see ea
 ## Notes
 
 - Decision: 2026-12-30, Bert set the starting movement values in `balance.json`: run 6 m/s, sprint 9 m/s, jump 1.2 m, slide 0.8 s, tunable later through the developer menu (story 2.10).
+- Config: these values live in the one `balance.json` config, read through the simulation's config so the developer menu (story 2.10) can override them for a room without code changes.
 - Refined with Sofia on 2026-12-30, ready for Codex once Bert approves it by merging its pull request.

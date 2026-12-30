@@ -36,7 +36,7 @@ Players on two sides shoot each other with a placeholder test ray, and hits land
 - **R2 — Spawn protection:** WHILE fewer than 2 s have passed since a respawn and the player has not fired, the simulation shall ignore damage to them.
 - **R2 — Rewind:** WHEN the host checks a shot, it shall rewind every other capsule to the shooter's render time, using a history of the last 1 s.
 - **R2 — Rewind cap:** IF the shooter's render time is more than 250 ms behind the host, THEN the host shall rewind only 250 ms.
-- **R2 — Sides:** WHEN a player joins, the host shall make them a gaucho if the room has fewer gauchos than aliens, otherwise an alien.
+- **R2 — Sides:** WHEN a player joins, the host shall make them a gaucho if the room has fewer gauchos than aliens, otherwise an alien, as long as the side assignment rule in `balance.json` is the default.
 - **R2 — Test ray only in developer mode:** IF developer mode is off for the room, THEN the client shall not offer the test ray and the host shall ignore test-ray fire inputs.
 - **R2 — HUD:** The client shall show the player's health as a bar and a hit marker when their shot is confirmed, with every string from the `es` and `en` catalogs.
 
@@ -72,4 +72,5 @@ Verify: a Vitest case hits a moving target at the shooter's view time and misses
 
 - Decision: 2026-12-30, Bert chose a 20-damage test ray available only in developer mode (the room creator's flag or query parameter), never to all players, removed once real weapons exist.
 - Decision: 2026-12-30, Bert chose that sides alternate gaucho and alien by join order until the lobby's side choice exists.
+- Config: these values live in the one `balance.json` config, read through the simulation's config so the developer menu (story 2.10) can override them for a room without code changes.
 - Refined with Sofia on 2026-12-30, ready for Codex once Bert approves it by merging its pull request.

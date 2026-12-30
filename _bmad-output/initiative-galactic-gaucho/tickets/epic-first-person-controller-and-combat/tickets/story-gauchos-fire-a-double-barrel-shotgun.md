@@ -63,4 +63,5 @@ Verify: Vitest checks damage at 5 m, 10 m and 20 m, and two pages draw the same 
 ## Notes
 
 - Decision: 2026-12-30, Bert chose a straight-line falloff from 12 damage per pellet at 8 m to 3 at 15 m, staying at 3 beyond.
+- Config: these values live in the one `balance.json` config, read through the simulation's config so the developer menu (story 2.10) can override them for a room without code changes.
 - Refined with Sofia on 2026-12-30, ready for Codex once Bert approves it by merging its pull request.

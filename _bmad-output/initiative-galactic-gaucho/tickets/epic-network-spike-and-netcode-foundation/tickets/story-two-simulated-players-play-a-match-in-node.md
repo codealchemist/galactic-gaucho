@@ -3,15 +3,15 @@ id: 1
 type: story
 title: "Two simulated players play a match in Node through the shared simulation and protocol"
 parent: epic-network-spike-and-netcode-foundation
-covers: [R5, R7, R12, R13, R19, R20]
+covers: [R5, R7, R12, R13, R19, R20, R31]
 okrs: []
 invariants: [C4, C5, C7, C9]
 context:
   - _bmad-output/initiative-galactic-gaucho/game-architecture/game-architecture.md
   - _bmad-output/initiative-galactic-gaucho/gdd/gdd.md
 after: []
-refined: false
-hitl: false
+refined: true
+hitl: true
 risk: medium
 ---
 
@@ -21,13 +21,20 @@ risk: medium
 
 The game's foundation runs end to end without a browser: a host loop and two clients play a short match in Node, connected through the protocol over a simulated network.
 
+- **Visual style first (Sally, bmad-agent-ux-designer):** before the build, Sally writes `DESIGN.md` with the game's palette, lighting, the welcome scene's composition and the logo, plus an HTML or SVG mock of the welcome screen. `DESIGN.md` is Amelia's spec for the scene.
+- **Plan checkpoint:** Bert approves the mock, and the short list of asset packs, before Amelia starts building. Nothing in this story is built until he does.
 - **Workspace:** the npm workspaces, strict TypeScript, Vite with Preact, Vitest, Playwright and i18next from the architecture's repository layout, runnable from a clean clone.
 - **Simulation:** the framework-free `sim` package steps a `World` of plain component arrays at 60 Hz, with Rapier capsules moving on a flat test plane and every number read from `balance.json`.
 - **Protocol:** the `Transport` interface, binary input and snapshot codecs, JSON event codecs, snapshot deltas and the network simulator.
 - **Proof:** a Node test where clients predict their own player and reconcile with host snapshots under latency and loss.
+- **Welcome screen:** a minimal Preact page with the game title, a short line in Spanish or English and a language switch over a live low-poly Three.js scene: the pampa at sunset with a flying saucer, original art in the game's style. A still of the scene is the fallback when WebGL is missing or the player prefers reduced motion, and the base for the link preview image. It is the first build Bert can deploy, so he sets up Netlify after this story.
+- **Assets:** the scene uses only free-license low-poly packs that allow commercial use and modification, each listed with its licence in `docs/assets.md`; Bert approves that short list before anything is imported.
 
 ## Requirements
 
+- **R31 — Design doc:** Before the build starts, the repository shall include a `DESIGN.md` that sets the palette, lighting, the welcome scene's composition and the logo.
+- **R31 — Mock approved:** Before the build starts, Bert shall approve an HTML or SVG mock of the welcome screen, recorded in the story's Notes.
+- **R31 — Scene follows the design:** The welcome scene shall use the palette, lighting and composition set in `DESIGN.md`.
 - **R7 — Fixed step:** The `sim` package shall step a `World` at a fixed 60 Hz in Node.
 - **R7 — Determinism:** WHEN the same inputs run twice from the same seed, the `sim` package shall produce the same state after 600 ticks.
 - **R7 — No outside imports:** IF code in `sim` imports the DOM, Three.js or network code, THEN lint shall fail.
@@ -39,6 +46,13 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 - **R19 — Version check:** IF a client handshake carries a different protocol version, THEN the host shall refuse that client with a reload event.
 - **R5 — Catalogs:** The web app shall load `es` and `en` i18next catalogs.
 - **R5 — Literal strings:** IF a literal user-facing string appears in `apps/web/src/ui`, THEN lint shall fail.
+- **R31 — Welcome screen:** WHEN the web app opens, it shall show a welcome screen with the game title and a short line of text over a live low-poly 3D scene of the pampa at sunset with a flying saucer.
+- **R31 — Language switch:** WHEN the player picks Spanish or English on the welcome screen, the web app shall show that screen's text in the picked language.
+- **R31 — Still fallback:** IF WebGL is unavailable or the player prefers reduced motion, THEN the welcome screen shall show a still image of the same scene instead.
+- **R31 — Preview image:** The repository shall include a script that renders a 1200x630 still of the scene to `apps/web/public/`, for the link preview image.
+- **R31 — Licensed assets:** IF an imported asset has no licence entry in `docs/assets.md`, THEN the build shall fail.
+- **R31 — Scene stays in the web app:** IF the welcome scene's code is imported by `sim` or `net`, THEN lint shall fail.
+- **R31 — Deployable build:** The repository shall include a `netlify.toml` whose build command produces the static site in its publish folder from a clean clone.
 
 ## Invariants & Boundaries
 
@@ -49,12 +63,17 @@ The game's foundation runs end to end without a browser: a host loop and two cli
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
+| R31 | Plan checkpoint, before any build | `DESIGN.md` and the welcome-screen mock exist, and the Notes record Bert's approval of the mock and the asset packs | Plan review by Bert |
+| R31 | The built welcome screen next to the approved mock | Same palette, lighting and composition | Review by Bert at the pull request |
 | R7 | Same seed and inputs, two runs of 600 ticks | Identical world state | Vitest |
 | R7 | A `sim` file importing `three` or calling `Math.random` | Lint error | Negative lint test |
 | R12, R13 | Host and two clients over the network simulator, 100 ms latency, 2% loss | 30 snapshots per second; predicted players match the host within one tick | Vitest in Node |
 | R20 | Every message type, and a 6-player snapshot | Round trip equal; every message under 1,200 bytes | Vitest round-trip tests |
 | R19 | Client handshake with an older protocol version | Refused with a reload event | Negative Vitest |
 | R5 | A literal string in a Preact component under `apps/web/src/ui` | Lint error | Negative lint test |
+| R31 | Build with the `netlify.toml` command from a clean clone, then serve the publish folder | The welcome screen shows the title and text over the live scene; the switch changes the text between Spanish and English | Playwright against the built site |
+| R31 | The same page with WebGL off and with reduced motion | The still image shows instead of the live scene | Playwright |
+| R31 | Run the preview script; add an asset with no licence entry | A 1200x630 image is written; the build fails on the unlicensed asset | Script run and negative build test |
 
 Verify: npm test runs a host and two clients over the network-simulator Transport at 100 ms latency and 2% loss for 600 ticks, and each client's predicted player matches the host within one tick.
 
@@ -66,5 +85,10 @@ Verify: npm test runs a host and two clients over the network-simulator Transpor
 
 ## Notes
 
+- Decision: 2026-12-29, Bert chose on a call to add a minimal welcome screen and a deployable build to this story, so he can set up Netlify before story 5. The key art is still to be decided; the screen ships with a placeholder.
+- Decision: 2026-12-29, Bert chose on a call that the welcome screen's art is a live low-poly Three.js scene (the pampa at sunset with a flying saucer), built from free-license packs in the game's style, with a still of it as the link preview image. Original art only. This replaces the placeholder image. Bert approving the packs makes this story need him (hitl).
+- Story 6.1's full licence review still comes later; this story only uses the short list Bert approves here.
+- Decision: 2026-12-29, Bert chose on a call that Sally (bmad-agent-ux-designer) goes first: she writes `DESIGN.md` (palette, lighting, scene composition, logo) and an HTML or SVG mock of the welcome screen. Bert approves the mock at a plan checkpoint before Amelia builds.
+- Build: 2026-12-29, Bert chose that the whole story, the welcome scene included, goes to a Claude agent (`agent:claude`) through BranchValet and is built with Amelia (bmad-agent-dev), not with Codex or an image prompt.
 - Prerequisite for story 5: this story's web app is the first build that can be deployed; once it is merged, Bert sets up the Netlify site (his decision, 2026-12-29).
 - Merged from v6 stories 1.1, 1.2 and 1.3 (archive-v6/epics.md), with Bert's choice of 4 vertical stories on 2026-12-29.

@@ -31,6 +31,7 @@ Players on a blockout map fight as gauchos or aliens with every tool working and
 - R4 (parent R8): Pre-fractured props break as host events with local cosmetic debris.
 - R5 (parent R19): Breaking 20 props at once keeps 60 FPS on the reference laptop.
 - R6 (parent R23): A blockout combat build on a deploy preview for up to 6 players, with a playtest checklist.
+- R7 (parent R23): A developer menu, turned on by a feature flag or a query parameter that counts only in the room of whoever created it, tunes game settings and features with real players, also in production releases; game-affecting flags are fixed by the host for the whole room.
 
 ## Constraints
 
@@ -58,5 +59,6 @@ Players on a blockout map fight as gauchos or aliens with every tool working and
 
 ## Notes
 
+- Decision: 2026-12-29, Bert chose to put the developer menu with feature flags in this epic, next to the combat playtest build (story 2.10), so playtests with real players can tune settings and features, also in production releases.
 - Assumption: the stories are carried over from v6 as thin entries with their full criteria; refine them with Sofia when the epic starts.
 - Waits on epic-network-spike-and-netcode-foundation because: the v6 plan orders it after that epic.

@@ -53,18 +53,20 @@ id = 3
 type = "story"
 title = "Room codes and links"
 description = """
-Each room has a 6-character code and a /r/<code> link that lead straight to its lobby.
+Each room has a 6-character code and a /r/<code> link that lead straight to its lobby, with a share button that uses the system share sheet where the browser has one, and a link preview with a game image and a Spanish and English title and description.
 
 v6 story: As a player, I want to share a link or a code, so that friends land in my room in one step.
 
 Acceptance criteria (v6 Story 5.3):
 - Each room shows its 6-character code and a link such as `/r/K7QF3M`, with a copy button.
+- A share button opens the system share sheet (Web Share API) with the room link where the browser supports it, and copies the link where it doesn't (added 2026-12-29, Bert's choice).
+- Room links show a good preview when shared in WhatsApp and other apps: Open Graph tags (and Twitter card tags) in the page served for `/r/<code>`, with a 1200x630 image of the game (the still of story 1.1's welcome scene) and a title and description in Spanish and English, since link previews don't run JavaScript (added 2026-12-29, Bert's choice).
 - Opening the link goes straight to the lobby (asking for a name first if needed); a code field on the main menu does the same.
 - Rooms are private by default; there is no public room list.
 - A full or finished room shows a clear message.
 - Code guessing is limited by the request caps from story 1.4.
 """
-verify = "Opening a room link in a new browser lands in that lobby after the name step, and a full room shows a message."
+verify = "Opening a room link in a new browser lands in that lobby after the name step, a full room shows a message, the share button opens the system share sheet or copies the link, and a room link pasted into a link-preview checker shows the game image, title and description."
 covers = ["R2"]
 after = ["4.1"]
 hitl = false

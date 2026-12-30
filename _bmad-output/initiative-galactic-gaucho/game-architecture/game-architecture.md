@@ -12,7 +12,7 @@ This is BMAD step 3, the game architecture: the technical decisions, structure a
 
 ## Summary
 
-Galactic Gaucho is a single TypeScript codebase built with Vite and rendered with Three.js. One shared, framework-free simulation package runs the game rules: in the host player’s browser inside a Web Worker as the authority, in every client for prediction, and offline for the story intro. Players connect to the host over WebRTC DataChannels; Netlify serves the site and runs small Functions over Netlify Blobs for signaling, rooms, friends, presence and profiles, with Netlify Identity for optional logins. No game server exists.
+Galactic Gaucho is a single TypeScript codebase built with Vite and rendered with Three.js. One shared, framework-free simulation module (`src/sim`) runs the game rules: in the host player’s browser inside a Web Worker as the authority, in every client for prediction, and offline for the story intro. Players connect to the host over WebRTC DataChannels; Netlify serves the site and runs small Functions over Netlify Blobs for signaling, rooms, friends, presence and profiles, with Netlify Identity for optional logins. No game server exists.
 
 ## Requirements that drive the architecture
 
@@ -49,16 +49,16 @@ Versions are the latest published on npm on 2026-12-27; pin exact versions in th
 | Browser and network tests | Playwright | 1.66.1 | Multi-browser runs with several pages for bot clients |
 | Hosting | Netlify (static site, Functions, Blobs, Identity) | Service | Decided |
 | UI | Preact with @preact/preset-vite, decided 2026-12-27 | 11.3.0 (preset 2.10.6) | Small component framework for menus, lobby, customization, friends and HUD from the start |
-| Input validation | zod, decided 2026-12-27 | 4.6.7 | Schemas in the shared package validate every Function input |
+| Input validation | zod, decided 2026-12-27 | 4.6.7 | Schemas in `src/shared` validate every Function input |
 
 ## System overview
 
 *Diagram: One host browser runs the game; Netlify only connects players (runtime components · host browser, clients, Netlify, TURN)*
 
 Other players' browsers (1 to 5)\
-apps/web · Three.js render, UI, input\
-packages/sim · local prediction\
-packages/net · WebRTC client, codecs\
+src/client · Three.js render, UI, input, WebRTC\
+src/sim · local prediction\
+src/protocol · codecs, Transport\
 Host browser (room creator)\
 Host worker · sim, 60 Hz, duel worlds\
 Main thread · render + peer links\
@@ -72,7 +72,7 @@ Game traffic flows only between the host browser and the other players; Netlify 
 
 ## Shared simulation
 
-The `sim` package holds every game rule and imports nothing from Three.js, the DOM or networking, so it runs unchanged in a Web Worker (host), on the main thread (client prediction, offline intro) and in Node (tests, a future player-run host).
+The simulation in `src/sim` holds every game rule and imports nothing from Three.js, the DOM or networking, so it runs unchanged in a Web Worker (host), on the main thread (client prediction, offline intro) and in Node (tests, a future player-run host).
 
 ### Game loop
 
@@ -107,7 +107,7 @@ The `sim` package holds every game rule and imports nothing from Three.js, the D
 
 ## Networking
 
-A star topology: every client holds one `RTCPeerConnection` to the host, with two DataChannels. The `net` package wraps this behind a `Transport` interface (send unreliable, send reliable, on message, on close), so a player-run Node host or WebTransport can replace it later without touching the sim.
+A star topology: every client holds one `RTCPeerConnection` to the host, with two DataChannels. `src/protocol` defines a `Transport` interface (send unreliable, send reliable, on message, on close), and the WebRTC transport in `src/client/net` implements it, so a player-run Node host or WebTransport can replace it later without touching the sim.
 
 ### Channels and encoding
 
@@ -210,7 +210,7 @@ Netlify Functions (v2) are the only code with access to Blobs; the browser never
 - Stylized low poly: flat or lightly shaded materials from one shared palette texture, so most props draw with few materials.
 - Forest density through `InstancedMesh` and LOD; fog limits draw distance; shadows only from the main light, at a resolution chosen by a quality setting.
 - First-person view model (hands and weapon) rendered in a separate pass with its own camera and field of view, so it never clips into walls.
-- A `render` package reads interpolated sim state and never writes to it.
+- The renderer in `src/client/render` reads interpolated sim state and never writes to it.
 
 ### Assets
 
@@ -240,18 +240,22 @@ Netlify Functions (v2) are the only code with access to Blobs; the browser never
 
 ### Repository layout
 
-One repository with npm workspaces (decided 2026-12-27):
+One repository with a single root `package.json` and no npm workspaces (decided by Bert on 2026-12-30, replacing npm workspaces): one install, one Vite build and one test runner, with the boundaries below kept by folder, TypeScript settings, lint and tests instead of by packages.
 
 ```text
 galactic-gaucho/
-  apps/web/                 Vite app: boot, render/, ui/, input/, audio/, i18n/
-    src/workers/host.worker.ts   authoritative host loop (imports packages/sim)
-    public/assets/          generated .glb, KTX2, audio, manifest.json
-  packages/sim/             pure TypeScript game rules: world, components, systems,
+  package.json              the only package.json: scripts, dependencies
+  index.html                Vite entry
+  public/                   static files; public/assets/ holds generated .glb,
+                            KTX2, audio and manifest.json
+  src/sim/                  pure TypeScript game rules: world, components, systems,
                             modes (tdm, truco, intro), ai, balance.json
-  packages/net/             Transport interface, WebRTC transport, protocol codecs,
-                            snapshot delta, signaling client
-  packages/shared/          shared types, ids, constants, zod schemas
+  src/protocol/             Transport interface, protocol codecs, snapshot delta,
+                            network simulator (no browser APIs)
+  src/shared/               shared types, ids, constants, zod schemas
+  src/client/               browser app: boot, render/, ui/, input/, audio/, i18n/,
+                            net/ (WebRTC transport, signaling client),
+                            workers/host.worker.ts (authoritative host loop)
   netlify/functions/        session, profile, rooms, signal, turn, friends,
                             presence, cleanup (scheduled)
   assets-src/               source art and audio with licence files (not deployed)
@@ -260,7 +264,14 @@ galactic-gaucho/
   netlify.toml
 ```
 
-**Dependency rule:** `sim` depends on nothing but `shared` and Rapier; `net` depends on `shared`; `apps/web` depends on all three; `netlify/functions` depend only on `shared`. A lint rule enforces it.
+**Dependency rule:** `src/sim` imports only `src/shared` and Rapier (`@dimforge/rapier3d-compat`); `src/protocol` imports only `src/shared`; `src/client` may import all three; `netlify/functions` import only `src/shared`.
+
+**Isolation controls (decided 2026-12-30):** with no packages to separate them, four checks keep the simulation free of the browser so it runs and is tested in Node alone:
+
+- **TypeScript:** `src/sim` and `src/protocol` compile under their own tsconfig without the DOM library (`lib: ["ES2022"]`, `types: []`), so `document`, `window` or any browser API is a compile error there.
+- **Lint:** an import rule fails if `src/sim` imports `three`, `preact`, `@dimforge/rapier3d` (the browser build; only `-compat` is allowed), `src/client`, `src/protocol` or `netlify/functions`, and if `src/protocol` imports anything but `src/shared`.
+- **Tests:** Vitest runs `src/sim` and `src/protocol` with `environment: 'node'` set explicitly for those folders, never jsdom or happy-dom.
+- **CI:** the Node test where a host and two clients play over the network simulator (story 1.1) runs on every pull request, so any browser dependency in the sim fails there.
 
 ### Rules for coding agents
 
@@ -268,12 +279,12 @@ galactic-gaucho/
 | --- | --- |
 | Simulation | No `Math.random` (use the seeded RNG in `sim`), no `Date.now` (use tick time), no DOM, Three.js or network imports; systems are functions over a `World` |
 | Balance | Every gameplay number lives in `balance.json`; code reads it, never hard-codes it |
-| Protocol | Every message has an encoder, a decoder and a round-trip test in `packages/net/protocol`; changing a message bumps the protocol version |
+| Protocol | Every message has an encoder, a decoder and a round-trip test in `src/protocol`; changing a message bumps the protocol version |
 | Functions | Validate every input with zod schemas; respond with `{ error: { code, message } }` on failure; never return another player’s private data; every Blobs call passes `consistency: "strong"` and the region |
 | Text | No literal user-facing strings; every string is an i18n key with `es` and `en` values |
 | Assets | No asset without a licence entry in the manifest |
 | Naming | Files kebab-case; types and message names PascalCase; functions and variables camelCase; Blobs keys as in the data model |
-| Tests | Each story adds or updates tests: Vitest for `sim` and `net`, Playwright for flows across pages |
+| Tests | Each story adds or updates tests: Vitest in a Node environment for `src/sim` and `src/protocol`, Playwright for flows across pages |
 | Scope | One story per pull request, inside the module boundaries above |
 
 ### Debug tools
@@ -319,14 +330,14 @@ galactic-gaucho/
 
 ## Epic mapping
 
-| Epic (from the GDD) | Main packages | First architectural milestone |
+| Epic (from the GDD) | Main folders | First architectural milestone |
 | --- | --- | --- |
-| 1. Network spike and netcode foundation | `net`, `sim` (minimal), `netlify/functions` (rooms, signal, turn), `tests/e2e` | 6 players (1 host + 5 bots) over WebRTC with Blobs signaling, hidden host tab, host migration, measured bandwidth |
-| 2. First-person controller and combat | `sim`, `apps/web` render and input | Both kits with prediction, lag-compensated hits, statuses and breakable props |
-| 3. Story intro | `sim` (intro controller, AI), `apps/web` | Offline beats 1 to 9 with checkpoints |
-| 4. Multiplayer modes | `sim` (modes), `net` | Team Deathmatch and Truco with duel worlds and spectating |
-| 5. Identity and social | `netlify/functions`, `apps/web` ui | Profiles, codes and links, Identity login, friends, presence, invites |
-| 6. Content and presentation | `tools/asset-pipeline`, `apps/web` | Maps, characters, audio, HUD and menus in both languages |
+| 1. Network spike and netcode foundation | `src/protocol`, `src/client/net`, `src/sim` (minimal), `netlify/functions` (rooms, signal, turn), `tests/e2e` | 6 players (1 host + 5 bots) over WebRTC with Blobs signaling, hidden host tab, host migration, measured bandwidth |
+| 2. First-person controller and combat | `src/sim`, `src/client` render and input | Both kits with prediction, lag-compensated hits, statuses and breakable props |
+| 3. Story intro | `src/sim` (intro controller, AI), `src/client` | Offline beats 1 to 9 with checkpoints |
+| 4. Multiplayer modes | `src/sim` (modes), `src/protocol` | Team Deathmatch and Truco with duel worlds and spectating |
+| 5. Identity and social | `netlify/functions`, `src/client` ui | Profiles, codes and links, Identity login, friends, presence, invites |
+| 6. Content and presentation | `tools/asset-pipeline`, `src/client` | Maps, characters, audio, HUD and menus in both languages |
 
 ## Decision records
 
@@ -338,7 +349,7 @@ galactic-gaucho/
 | ADR-4 | Host simulates Truco duels in separate worlds | Direct duelist connections | Accepted; revisit if latency demands |
 | ADR-5 | Snapshot interpolation with client prediction and host lag compensation | Rollback netcode | Accepted |
 | ADR-6 | Pre-fractured props, breaks as events, cosmetic local debris | Runtime fracture, synced debris physics | Accepted |
-| ADR-7 | Framework-free shared `sim` package with plain data and `balance.json` | Engine-integrated logic | Accepted |
+| ADR-7 | Framework-free shared simulation (`src/sim`) with plain data and `balance.json` | Engine-integrated logic | Accepted |
 | ADR-8 | Three.js WebGL first, WebGPU behind a flag | WebGPU only; Babylon.js | Accepted |
 
 ## Architecture decisions (all closed 2026-12-27)
@@ -348,7 +359,7 @@ galactic-gaucho/
 | 1 | Entity storage | Decided 2026-12-27: plain component arrays; adopt bitECS only if entity counts grow |
 | 2 | Encoding of reliable events | Decided 2026-12-27: JSON for reliable events; inputs and state snapshots stay binary |
 | 3 | UI technology | Decided 2026-12-27: Preact from the start |
-| 4 | Package manager and workspaces | Decided 2026-12-27: npm workspaces |
+| 4 | Package manager and workspaces | Decided 2026-12-27: npm workspaces. Replaced 2026-12-30 by Bert: one root `package.json`, no workspaces, with the isolation controls in Repository layout |
 | 5 | Request caps in Functions | Decided 2026-12-27: per-player and per-IP caps in the Functions’ code |
 | 6 | Deploy previews and Blobs | Decided 2026-12-27: a key prefix per deploy context in the same Blobs stores, so previews never touch production data |
-| 7 | Input schema validation in Functions | Decided 2026-12-27: zod schemas in `shared`, used by the Functions |
+| 7 | Input schema validation in Functions | Decided 2026-12-27: zod schemas in `src/shared`, used by the Functions |

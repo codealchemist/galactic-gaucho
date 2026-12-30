@@ -38,7 +38,7 @@ Players on a blockout map fight as gauchos or aliens with every tool working and
 - C3 (parent C3): Desktop browsers with keyboard and mouse only.
 - C4 (parent C4): Every gameplay number lives in `balance.json`.
 - C5 (parent C5): No literal user-facing strings; `es` and `en` for every key.
-- C7 (parent C7): The package dependency rule.
+- C7 (parent C7): The module dependency rule.
 - C9 (parent C9): One story per pull request, with tests.
 
 ## Done when

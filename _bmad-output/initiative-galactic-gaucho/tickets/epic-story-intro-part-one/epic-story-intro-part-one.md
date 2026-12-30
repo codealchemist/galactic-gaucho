@@ -33,7 +33,7 @@ A new player finishes part one in 5 to 8 minutes having used every control at le
 - C1 (parent C1): The game is original; nothing from VOID/BREAKER.
 - C4 (parent C4): Every gameplay number lives in `balance.json`.
 - C5 (parent C5): No literal user-facing strings; `es` and `en` for every key.
-- C7 (parent C7): The package dependency rule.
+- C7 (parent C7): The module dependency rule.
 - C9 (parent C9): One story per pull request, with tests.
 
 ## Done when

@@ -1,6 +1,6 @@
 # Assets and licences
 
-Short list for story 1.1's welcome scene, waiting for Bert's approval at the story's plan checkpoint. Nothing is imported until he approves it. Story 6.1 does the full licence review for the rest of the game later. Every asset that ships must have a row here, or the build fails (story 1.1, R31).
+Short list for story 1.1's welcome scene. Bert approved it on 2026-12-30, by merging PR #4. Story 6.1 does the full licence review for the rest of the game later. Every asset that ships must have a row here, or the build fails (story 1.1, R31).
 
 | Asset | Source | Licence | Commercial use and changes | Used for |
 | --- | --- | --- | --- | --- |

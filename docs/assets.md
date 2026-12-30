@@ -4,7 +4,7 @@ Short list for story 1.1's welcome scene. Bert approved it on 2026-12-30, by mer
 
 | Asset | Source | Licence | Commercial use and changes | Used for |
 | --- | --- | --- | --- | --- |
-| Nature Kit (330 models) | Kenney, kenney.nl/assets/nature-kit | CC0 | Yes | Grass clumps, rocks, bushes, tree trunks |
+| Nature Kit (330 models; 16 used, in `assets-src/kenney-nature-kit/`) | Kenney, kenney.nl/assets/nature-kit | CC0 (`assets-src/kenney-nature-kit/License.txt`) | Yes | Grass clumps, rocks, bushes, tree trunks |
 | Alfa Slab One | Google Fonts, via Fontsource | SIL Open Font License 1.1 | Yes | Title and logo |
 | Nunito | Google Fonts, via Fontsource | SIL Open Font License 1.1 | Yes | Tagline and labels |
 | Saucer, rancho, ombú canopy, windmill, cow | Made for this game, in code (Three.js geometry) | Project's own | Yes | Scene props; no pack found with these, and making them keeps the art original |

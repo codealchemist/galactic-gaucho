@@ -69,5 +69,5 @@ Verify: two pages in a room under the network simulator at 100 ms latency see ea
 
 ## Notes
 
-- Open question for Bert: the GDD gives no movement numbers. This story starts with run 6 m/s, sprint 9 m/s, jump 1.2 m and a 0.8 s slide in `balance.json`, as starting values to tune in the first playtest.
+- Decision: 2026-12-30, Bert set the starting movement values in `balance.json`: run 6 m/s, sprint 9 m/s, jump 1.2 m, slide 0.8 s, tunable later through the developer menu (story 2.10).
 - Refined with Sofia on 2026-12-30, ready for Codex once Bert approves it by merging its pull request.

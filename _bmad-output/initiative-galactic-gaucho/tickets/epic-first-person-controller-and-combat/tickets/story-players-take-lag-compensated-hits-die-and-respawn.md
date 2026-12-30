@@ -24,7 +24,7 @@ Players on two sides shoot each other with a placeholder test ray, and hits land
 - **Sides:** each player is a gaucho or an alien; until the lobby's side choice (epic 4), players alternate sides in join order.
 - **Health (`src/sim`):** gauchos 125, aliens 100, from `balance.json`; death, a kill event and a respawn after 5 s at the side's spawn point.
 - **Lag compensation (`src/sim`):** the host keeps 1 s of capsule history and rewinds targets to the shooter's render time, capped at 250 ms, for ray casts and sweeps that later weapons reuse.
-- **Test ray:** left click fires one instant ray for a fixed damage from `balance.json`, a placeholder that story 2.3's shotgun replaces.
+- **Test ray:** a developer-only instant ray for 20 damage from `balance.json`, available only when the room creator turns on developer mode with the feature flag or query parameter; never for other players. Story 2.10 puts it in the developer menu, and it goes away once real weapons exist.
 - **Events and HUD:** damage, kill and respawn events reach every client; the HUD shows a placeholder health bar and a hit marker.
 
 ## Requirements
@@ -37,6 +37,7 @@ Players on two sides shoot each other with a placeholder test ray, and hits land
 - **R2 — Rewind:** WHEN the host checks a shot, it shall rewind every other capsule to the shooter's render time, using a history of the last 1 s.
 - **R2 — Rewind cap:** IF the shooter's render time is more than 250 ms behind the host, THEN the host shall rewind only 250 ms.
 - **R2 — Sides:** WHEN a player joins, the host shall make them a gaucho if the room has fewer gauchos than aliens, otherwise an alien.
+- **R2 — Test ray only in developer mode:** IF developer mode is off for the room, THEN the client shall not offer the test ray and the host shall ignore test-ray fire inputs.
 - **R2 — HUD:** The client shall show the player's health as a bar and a hit marker when their shot is confirmed, with every string from the `es` and `en` catalogs.
 
 ## Invariants & Boundaries
@@ -55,7 +56,8 @@ Players on two sides shoot each other with a placeholder test ray, and hits land
 | R2 respawn | Wait after a death | Respawn at the side's spawn after 5 s with full health | Vitest in Node |
 | R2 protection | Hit 1 s after respawn; then fire and get hit | First hit ignored; second counts | Vitest in Node |
 | R2 sides | Four players join | Gaucho, alien, gaucho, alien | Vitest in Node |
-| R2 HUD | Two pages; one shoots the other | Hit marker on the shooter, health bar drops on the target | Playwright |
+| R2 test ray gated | Test-ray fire input in a room without developer mode | Ignored | Vitest in Node |
+| R2 HUD | Two pages in developer mode; one shoots the other with the test ray | Hit marker on the shooter, health bar drops on the target | Playwright |
 
 Verify: a Vitest case hits a moving target at the shooter's view time and misses beyond the 250 ms cap, and in two pages a shot lowers the target's health bar.
 
@@ -68,6 +70,6 @@ Verify: a Vitest case hits a moving target at the shooter's view time and misses
 
 ## Notes
 
-- Open question for Bert: the placeholder test ray (left click, fixed damage) exists only so this story can be tested before the shotgun; story 2.3 replaces it for gauchos, and story 2.6's pistol for aliens. Starting damage 20.
-- Open question for Bert: sides alternate by join order until a side choice exists; the GDD's lobby choice of side lands in epic 4 or 5.
+- Decision: 2026-12-30, Bert chose a 20-damage test ray available only in developer mode (the room creator's flag or query parameter), never to all players, removed once real weapons exist.
+- Decision: 2026-12-30, Bert chose that sides alternate gaucho and alien by join order until the lobby's side choice exists.
 - Refined with Sofia on 2026-12-30, ready for Codex once Bert approves it by merging its pull request.

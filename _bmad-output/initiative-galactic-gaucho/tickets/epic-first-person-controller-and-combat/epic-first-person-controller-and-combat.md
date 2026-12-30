@@ -59,7 +59,7 @@ Players on a blockout map fight as gauchos or aliens with every tool working and
 
 ## Notes
 
-- 2026-12-30: stories 2.1 (movement), 2.2 (health, hits, respawn) and 2.3 (shotgun) refined with Sofia as vertical slices, for Codex to build once Bert approves them; their open questions are in each story's Notes.
+- 2026-12-30: stories 2.1 (movement), 2.2 (health, hits, respawn) and 2.3 (shotgun) refined with Sofia as vertical slices, for Codex to build once Bert approves them. Bert answered their four open questions on 2026-12-30 (movement values, developer-only test ray, sides by join order, linear shotgun falloff); the answers are in each story's Notes.
 - Decision: 2026-12-29, Bert chose to put the developer menu with feature flags in this epic, next to the combat playtest build (story 2.10), so playtests with real players can tune settings and features, also in production releases.
 - Assumption: the stories are carried over from v6 as thin entries with their full criteria; refine them with Sofia when the epic starts.
 - Waits on epic-network-spike-and-netcode-foundation because: the v6 plan orders it after that epic.

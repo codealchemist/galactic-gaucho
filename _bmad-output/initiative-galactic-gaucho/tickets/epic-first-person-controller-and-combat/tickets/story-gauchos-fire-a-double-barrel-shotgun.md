@@ -19,7 +19,7 @@ risk: low
 
 ## Description
 
-Gauchos replace the test ray with a double-barrel shotgun: one barrel or both, two shells, then a reload, with pellets that every client draws the same way.
+Gauchos get a double-barrel shotgun: one barrel or both, two shells, then a reload, with pellets that every client draws the same way.
 
 - **Weapon (`src/sim`):** 8 pellets of 12 damage per barrel up to 8 m, falling to 25% at 15 m; 2 shells and a 2 s reload; all numbers from `balance.json`.
 - **Spread:** pellets are instant rays in a fixed cone from a spread seed sent with the fire input, so the host and every client draw the same pattern; hits go through story 2.2's lag compensation.
@@ -33,7 +33,7 @@ Gauchos replace the test ray with a double-barrel shotgun: one barrel or both, t
 - **R3 — Reload:** WHEN a gaucho presses R or fires the last shell, the simulation shall reload both shells in 2 s, during which the shotgun can't fire.
 - **R3 — Shared spread:** WHEN a gaucho fires, the client shall send a spread seed with the fire input, and the host and every client shall derive the same pellet directions from it.
 - **R3 — Gauchos only:** The simulation shall give the shotgun to gauchos only; IF an alien sends a shotgun fire input, THEN the host shall ignore it.
-- **R3 — Test ray gone:** The simulation shall remove story 2.2's test ray for gauchos.
+- **R3 — Test ray stays developer-only:** The shotgun shall not depend on story 2.2's test ray, which stays available only in developer mode until all real weapons exist.
 
 ## Invariants & Boundaries
 
@@ -62,5 +62,5 @@ Verify: Vitest checks damage at 5 m, 10 m and 20 m, and two pages draw the same 
 
 ## Notes
 
-- The GDD says "falling to 25% at 15 m" without the curve; this story assumes a straight line from 8 m to 15 m and a floor of 25% beyond. Open question for Bert if he wants another curve.
+- Decision: 2026-12-30, Bert chose a straight-line falloff from 12 damage per pellet at 8 m to 3 at 15 m, staying at 3 beyond.
 - Refined with Sofia on 2026-12-30, ready for Codex once Bert approves it by merging its pull request.

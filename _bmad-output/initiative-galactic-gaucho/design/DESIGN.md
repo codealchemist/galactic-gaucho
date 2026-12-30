@@ -74,6 +74,8 @@ Spec for story 1.1's welcome screen (epic 1, requirement R31). Amelia builds the
 
 ## Brand & Style
 
+**Final style (Bert's decision, 2026-12-30):** stylized low poly is the game's final look, not a placeholder. The welcome screen starts with this simple version, and quality rises later inside the same style, never toward realism: better lighting and shadows, post-processing (bloom, fog, colour grading), shaders, animation and more detailed models. Story 6.12 is that polish pass. Games such as Deep Rock Galactic, Valheim and Sable show how far a stylized look can go; they are a reference for polish level only, and nothing is copied from them.
+
 A criolla tragicomedy under an alien sky. The look is stylized low poly with flat shading and no textures: every surface is a solid colour per face, the way a paper diorama catches light. Warm earth tones belong to the gauchos and the pampa; cool teal and violet glow belongs to the aliens. The welcome screen should make someone smile before they read a word: a calm golden pampa, a rancho and an ombú tree, and a flying saucer quietly lifting a cow.
 
 ## Colors

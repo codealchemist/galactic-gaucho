@@ -200,8 +200,9 @@ Outline from Bert's decisions on 2026-12-29, to refine when epic 2 starts:
 - Game-affecting flags are fixed by the host for the whole room; a client can't change them for itself.
 - A production release can ship with certain parameters changed, for example the state sync mode for all clients on or off, to compare them with real players.
 - Tunables to expose first (Bert, 2026-12-30), all read from the one `balance.json` config that the menu overrides for the room: movement (run speed, sprint speed, jump height, slide duration) from 2.1; the test ray on or off and its damage, and the side assignment rule, from 2.2; the shotgun falloff (start and end distance, maximum and minimum pellet damage) from 2.3.
+- Live, no build or reload (Bert, 2026-12-30): a change in the menu takes effect while the match runs. The host applies the override at runtime and sends it to every client in the room as a reliable event, and the next tick on the host and on every client's prediction uses the new value.
 """
-verify = "In a room whose creator opened it with the developer query parameter, the creator changes a balance value from the menu and every player's match uses the new value; the same parameter on a joining player's link does nothing."
+verify = "In a room whose creator opened it with the developer query parameter, the creator changes a balance value from the menu during a match and every player's match uses the new value within a second, with no reload or new build; the same parameter on a joining player's link does nothing."
 covers = ["R7"]
 after = [2]
 hitl = false

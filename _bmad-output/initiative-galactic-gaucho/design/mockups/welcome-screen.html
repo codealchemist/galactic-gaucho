@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galactic Gaucho welcome screen mock</title>
+<meta name="claude:search" content="A design mock of the welcome screen for the browser game Galactic Gaucho: a low-poly pampa at sunset with a rancho, an ombú tree and a flying saucer lifting a cow, under the game's title. A language picker switches the title screen text between Spanish and English. It is a stylized, flat-shaded illustration in warm gold and dusk tones with teal alien light.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#2B1E4A;color:#FFF3DC;font:700 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden}
+.scene{position:fixed;inset:0;width:100%;height:100%}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none}
+.top{width:100%;display:flex;justify-content:flex-end}
+.lang{pointer-events:auto;display:flex;background:#1D1726B3;border-radius:9999px;padding:4px;gap:4px}
+.lang button{font:800 14px/1 Nunito,sans-serif;letter-spacing:.08em;color:#FFF3DC;background:transparent;border:0;border-radius:9999px;min-width:52px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#74ACDF;color:#1D1726}
+.lang button:focus-visible{outline:3px solid #4FF0D2;outline-offset:2px}
+.head{margin-top:6vh;text-align:center;max-width:1000px}
+h1{margin:0;font:400 clamp(44px,9vw,112px)/.95 "Alfa Slab One",Georgia,serif;letter-spacing:.01em;color:#FFF3DC;-webkit-text-stroke:3px #1D1726;paint-order:stroke fill;text-shadow:0 6px 0 #1D172699,0 14px 30px #1D172680}
+h1 .o{position:relative;display:inline-block}
+h1 .o svg{position:absolute;left:50%;top:-.42em;width:.8em;transform:translateX(-50%)}
+.tag{display:inline-block;margin:16px 0 0;padding:10px 16px;border-radius:12px;background:#1D1726B3;font-size:clamp(16px,2.2vw,22px);max-width:36ch}
+.note{margin-top:auto;align-self:flex-start;font-size:13px;background:#1D1726B3;padding:6px 10px;border-radius:6px;color:#FFF3DCCC}
+@media(min-width:900px){h1 br{display:none}}
+.saucer{animation:bob 4s ease-in-out infinite}
+.beam{animation:pulse 2.4s ease-in-out infinite}
+.lift{animation:lift 12s linear infinite}
+.mill{animation:spin 9s linear infinite}
+.lt{animation:blink 1.6s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(10px)}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes lift{0%{transform:translateY(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translateY(-230px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.saucer,.beam,.lift,.mill,.lt{animation:none}.lift{transform:translateY(-110px)}}
+</style>
+</head>
+<body>
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Pampa al atardecer con un rancho, un ombú y un plato volador que levanta una vaca">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1E4A"/><stop offset=".38" stop-color="#8E3A6B"/><stop offset=".55" stop-color="#E0663F"/><stop offset=".64" stop-color="#F6A04D"/></linearGradient>
+<linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6A04D" stop-opacity=".7"/><stop offset="1" stop-color="#F6A04D" stop-opacity="0"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FF0D2" stop-opacity=".75"/><stop offset="1" stop-color="#4FF0D2" stop-opacity=".12"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect y="590" width="1600" height="310" fill="#A8822F"/>
+<polygon points="180,170 240,125 310,110 390,135 440,170" fill="#8E3A6B" opacity=".85"/>
+<polygon points="180,170 440,170 360,184 250,182" fill="#E0663F" opacity=".8"/>
+<polygon points="904,126 952,90 1008,78 1072,98 1112,126" fill="#8E3A6B" opacity=".85"/>
+<polygon points="904,126 1112,126 1048,137 960,136" fill="#E0663F" opacity=".8"/>
+<polygon points="1296,344 1338,312 1387,302 1443,320 1478,344" fill="#8E3A6B" opacity=".85"/>
+<polygon points="1296,344 1478,344 1422,354 1345,352" fill="#E0663F" opacity=".8"/>
+<polygon points="548,312 584,285 626,276 674,291 704,312" fill="#8E3A6B" opacity=".85"/>
+<polygon points="548,312 704,312 656,320 590,319" fill="#E0663F" opacity=".8"/>
+<g class="sun"><polygon points="848,582 836,626 804,658 760,670 716,658 684,626 672,582 684,538 716,506 760,494 804,506 836,538" fill="#FFD27A"/></g>
+<polygon points="0,576 101,570 211,562 277,571 405,571 511,563 578,564 665,572 736,566 849,571 939,571 1069,566 1136,563 1211,569 1351,562 1485,572 1618,563 1600,586 0,586" fill="#6B3A4A" opacity=".9"/>
+<polygon points="-83,576 -14,576 -46,606" fill="#C29236"/>
+<polygon points="-14,576 22,606 -46,606" fill="#A8822F"/>
+<polygon points="-6,576 78,576 29,606" fill="#D9A441"/>
+<polygon points="78,576 134,606 29,606" fill="#B98B33"/>
+<polygon points="74,576 162,576 111,606" fill="#C29236"/>
+<polygon points="162,576 186,606 111,606" fill="#B98B33"/>
+<polygon points="165,576 231,576 203,606" fill="#C29236"/>
+<polygon points="231,576 266,606 203,606" fill="#D9A441"/>
+<polygon points="243,576 306,576 299,606" fill="#A8822F"/>
+<polygon points="306,576 353,606 299,606" fill="#B98B33"/>
+<polygon points="318,576 409,576 360,606" fill="#C29236"/>
+<polygon points="409,576 449,606 360,606" fill="#5E5A28"/>
+<polygon points="396,576 474,576 435,606" fill="#C29236"/>
+<polygon points="474,576 511,606 435,606" fill="#A8822F"/>
+<polygon points="467,576 563,576 519,606" fill="#A8822F"/>
+<polygon points="563,576 613,606 519,606" fill="#C29236"/>
+<polygon points="568,576 639,576 598,606" fill="#D9A441"/>
+<polygon points="639,576 698,606 598,606" fill="#D9A441"/>
+<polygon points="641,576 718,576 670,606" fill="#D9A441"/>
+<polygon points="718,576 761,606 670,606" fill="#5E5A28"/>
+<polygon points="718,576 786,576 744,606" fill="#C29236"/>
+<polygon points="786,576 855,606 744,606" fill="#C29236"/>
+<polygon points="795,576 887,576 842,606" fill="#A8822F"/>
+<polygon points="887,576 938,606 842,606" fill="#B98B33"/>
+<polygon points="890,576 959,576 904,606" fill="#A8822F"/>
+<polygon points="959,576 985,606 904,606" fill="#5E5A28"/>
+<polygon points="967,576 1046,576 984,606" fill="#C29236"/>
+<polygon points="1046,576 1063,606 984,606" fill="#C29236"/>
+<polygon points="1045,576 1123,576 1088,606" fill="#C29236"/>
+<polygon points="1123,576 1158,606 1088,606" fill="#5E5A28"/>
+<polygon points="1133,576 1206,576 1162,606" fill="#A8822F"/>
+<polygon points="1206,576 1221,606 1162,606" fill="#C29236"/>
+<polygon points="1190,576 1284,576 1227,606" fill="#D9A441"/>
+<polygon points="1284,576 1331,606 1227,606" fill="#A8822F"/>
+<polygon points="1289,576 1354,576 1308,606" fill="#A8822F"/>
+<polygon points="1354,576 1395,606 1308,606" fill="#5E5A28"/>
+<polygon points="1374,576 1452,576 1411,606" fill="#D9A441"/>
+<polygon points="1452,576 1465,606 1411,606" fill="#5E5A28"/>
+<polygon points="1437,576 1522,576 1477,606" fill="#A8822F"/>
+<polygon points="1522,576 1548,606 1477,606" fill="#B98B33"/>
+<polygon points="1513,576 1607,576 1566,606" fill="#C29236"/>
+<polygon points="1607,576 1642,606 1566,606" fill="#5E5A28"/>
+<polygon points="1615,576 1672,576 1629,606" fill="#D9A441"/>
+<polygon points="1672,576 1705,606 1629,606" fill="#A8822F"/>
+<polygon points="-148,606 6,606 -76,646" fill="#A8822F"/>
+<polygon points="6,606 50,646 -76,646" fill="#B98B33"/>
+<polygon points="-10,606 133,606 68,646" fill="#D9A441"/>
+<polygon points="133,606 190,646 68,646" fill="#5E5A28"/>
+<polygon points="142,606 276,606 229,646" fill="#A8822F"/>
+<polygon points="276,606 366,646 229,646" fill="#A8822F"/>
+<polygon points="287,606 432,606 362,646" fill="#C29236"/>
+<polygon points="432,606 509,646 362,646" fill="#D9A441"/>
+<polygon points="419,606 573,606 505,646" fill="#A8822F"/>
+<polygon points="573,606 635,646 505,646" fill="#5E5A28"/>
+<polygon points="557,606 688,606 640,646" fill="#A8822F"/>
+<polygon points="688,606 790,646 640,646" fill="#D9A441"/>
+<polygon points="691,606 827,606 763,646" fill="#D9A441"/>
+<polygon points="827,606 918,646 763,646" fill="#D9A441"/>
+<polygon points="835,606 984,606 893,646" fill="#D9A441"/>
+<polygon points="984,606 1036,646 893,646" fill="#B98B33"/>
+<polygon points="969,606 1122,606 1036,646" fill="#C29236"/>
+<polygon points="1122,606 1193,646 1036,646" fill="#D9A441"/>
+<polygon points="1107,606 1272,606 1183,646" fill="#A8822F"/>
+<polygon points="1272,606 1349,646 1183,646" fill="#A8822F"/>
+<polygon points="1265,606 1393,606 1332,646" fill="#A8822F"/>
+<polygon points="1393,606 1488,646 1332,646" fill="#5E5A28"/>
+<polygon points="1388,606 1528,606 1481,646" fill="#A8822F"/>
+<polygon points="1528,606 1619,646 1481,646" fill="#5E5A28"/>
+<polygon points="1534,606 1667,606 1599,646" fill="#C29236"/>
+<polygon points="1667,606 1736,646 1599,646" fill="#C29236"/>
+<polygon points="1688,606 1813,606 1760,646" fill="#C29236"/>
+<polygon points="1813,606 1880,646 1760,646" fill="#D9A441"/>
+<polygon points="-209,646 15,646 -87,706" fill="#A8822F"/>
+<polygon points="15,646 103,706 -87,706" fill="#B98B33"/>
+<polygon points="14,646 185,646 113,706" fill="#D9A441"/>
+<polygon points="185,646 299,706 113,706" fill="#C29236"/>
+<polygon points="201,646 396,646 290,706" fill="#A8822F"/>
+<polygon points="396,646 502,706 290,706" fill="#B98B33"/>
+<polygon points="402,646 609,646 512,706" fill="#A8822F"/>
+<polygon points="609,646 701,706 512,706" fill="#B98B33"/>
+<polygon points="610,646 810,646 692,706" fill="#5E5A28"/>
+<polygon points="810,646 895,706 692,706" fill="#A8822F"/>
+<polygon points="791,646 1001,646 911,706" fill="#D9A441"/>
+<polygon points="1001,646 1102,706 911,706" fill="#D9A441"/>
+<polygon points="1010,646 1193,646 1110,706" fill="#A8822F"/>
+<polygon points="1193,646 1296,706 1110,706" fill="#B98B33"/>
+<polygon points="1215,646 1396,646 1308,706" fill="#C29236"/>
+<polygon points="1396,646 1502,706 1308,706" fill="#D9A441"/>
+<polygon points="1392,646 1588,646 1494,706" fill="#A8822F"/>
+<polygon points="1588,646 1710,706 1494,706" fill="#C29236"/>
+<polygon points="1591,646 1800,646 1719,706" fill="#D9A441"/>
+<polygon points="1800,646 1919,706 1719,706" fill="#5E5A28"/>
+<polygon points="-246,706 5,706 -128,786" fill="#D9A441"/>
+<polygon points="5,706 115,786 -128,786" fill="#5E5A28"/>
+<polygon points="10,706 267,706 122,786" fill="#A8822F"/>
+<polygon points="267,706 400,786 122,786" fill="#5E5A28"/>
+<polygon points="270,706 525,706 391,786" fill="#5E5A28"/>
+<polygon points="525,706 635,786 391,786" fill="#5E5A28"/>
+<polygon points="517,706 788,706 635,786" fill="#A8822F"/>
+<polygon points="788,706 900,786 635,786" fill="#A8822F"/>
+<polygon points="765,706 1029,706 927,786" fill="#A8822F"/>
+<polygon points="1029,706 1179,786 927,786" fill="#B98B33"/>
+<polygon points="1051,706 1304,706 1180,786" fill="#A8822F"/>
+<polygon points="1304,706 1432,786 1180,786" fill="#B98B33"/>
+<polygon points="1302,706 1549,706 1411,786" fill="#D9A441"/>
+<polygon points="1549,706 1670,786 1411,786" fill="#B98B33"/>
+<polygon points="1568,706 1834,706 1678,786" fill="#A8822F"/>
+<polygon points="1834,706 1957,786 1678,786" fill="#A8822F"/>
+<polygon points="1805,706 2073,706 1943,786" fill="#B98B33"/>
+<polygon points="2073,706 2208,786 1943,786" fill="#A8822F"/>
+<polygon points="-311,786 3,786 -160,940" fill="#B98B33"/>
+<polygon points="3,786 156,940 -160,940" fill="#5E5A28"/>
+<polygon points="11,786 309,786 143,940" fill="#5E5A28"/>
+<polygon points="309,786 482,940 143,940" fill="#B98B33"/>
+<polygon points="331,786 653,786 493,940" fill="#B98B33"/>
+<polygon points="653,786 806,940 493,940" fill="#A8822F"/>
+<polygon points="642,786 949,786 813,940" fill="#D9A441"/>
+<polygon points="949,786 1132,940 813,940" fill="#5E5A28"/>
+<polygon points="969,786 1270,786 1138,940" fill="#A8822F"/>
+<polygon points="1270,786 1420,940 1138,940" fill="#A8822F"/>
+<polygon points="1269,786 1600,786 1459,940" fill="#B98B33"/>
+<polygon points="1600,786 1747,940 1459,940" fill="#D9A441"/>
+<polygon points="1595,786 1926,786 1773,940" fill="#B98B33"/>
+<polygon points="1926,786 2093,940 1773,940" fill="#5E5A28"/>
+<rect x="0" y="570" width="1600" height="60" fill="url(#fog)"/>
+<polygon points="470,900 640,900 600,636 575,636" fill="#7A4B2A" opacity=".55"/>
+<polygon points="520,594 670,594 670,536 520,536" fill="#C77B4A"/>
+<polygon points="670,594 710,586 710,532 670,536" fill="#9C5A35"/>
+<polygon points="506,538 595,490 684,538" fill="#8F6A2E"/>
+<polygon points="684,538 595,490 640,486 720,534" fill="#6E5022"/>
+<polygon points="580,594 606,594 606,556 580,556" fill="#2A1F2E"/>
+<polygon points="628,570 652,570 652,552 628,552" fill="#2A1F2E"/>
+<g fill="none" stroke="#2A1F2E" stroke-width="3"><path d="M1456,574 L1470,454 L1484,574 M1461,534 L1479,534 M1465,494 L1475,494"/></g>
+<g class="mill" style="transform-origin:1470px 452px"><polygon points="1470,452 1505,461 1508,452" fill="#2A1F2E"/><polygon points="1470,452 1488,483 1497,479" fill="#2A1F2E"/><polygon points="1470,452 1461,487 1470,490" fill="#2A1F2E"/><polygon points="1470,452 1439,470 1443,479" fill="#2A1F2E"/><polygon points="1470,452 1435,443 1432,452" fill="#2A1F2E"/><polygon points="1470,452 1452,421 1443,425" fill="#2A1F2E"/><polygon points="1470,452 1479,417 1470,414" fill="#2A1F2E"/><polygon points="1470,452 1501,434 1497,425" fill="#2A1F2E"/></g>
+<polygon points="60,840 73,840 73,758 60,758" fill="#2A1F2E"/>
+<polygon points="109,813 121,813 121,739 109,739" fill="#2A1F2E"/>
+<polygon points="158,786 169,786 169,720 158,720" fill="#2A1F2E"/>
+<polygon points="207,759 216,759 216,701 207,701" fill="#2A1F2E"/>
+<polygon points="256,732 264,732 264,682 256,682" fill="#2A1F2E"/>
+<polygon points="304,706 312,706 312,662 304,662" fill="#2A1F2E"/>
+<polygon points="353,679 360,679 360,643 353,643" fill="#2A1F2E"/>
+<polygon points="402,652 407,652 407,624 402,624" fill="#2A1F2E"/>
+<polygon points="451,625 455,625 455,605 451,605" fill="#2A1F2E"/>
+<polygon points="500,598 503,598 503,586 500,586" fill="#2A1F2E"/>
+<path d="M60,790 L500,588" stroke="#2A1F2E" stroke-width="1.5" opacity=".7"/>
+<path d="M60,815 L500,593" stroke="#2A1F2E" stroke-width="1.5" opacity=".7"/>
+<polygon points="200,726 270,726 255,606 218,606" fill="#2A1F2E"/>
+<polygon points="140,730 200,726 210,706" fill="#2A1F2E"/>
+<polygon points="196,592 143,628 65,624 21,584 44,538 117,520 184,545" fill="#2A1F2E"/>
+<polygon points="117,520 184,545 196,592 110,576" fill="#4A3036"/>
+<polygon points="325,546 260,590 165,585 111,536 139,480 228,458 311,488" fill="#2A1F2E"/>
+<polygon points="228,458 311,488 325,546 220,526" fill="#4A3036"/>
+<polygon points="441,583 385,621 302,617 256,575 280,526 357,507 429,533" fill="#2A1F2E"/>
+<polygon points="357,507 429,533 441,583 350,566" fill="#4A3036"/>
+<polygon points="346,621 299,652 230,649 191,613 211,572 276,557 336,578" fill="#2A1F2E"/>
+<polygon points="276,557 336,578 346,621 270,606" fill="#4A3036"/>
+<polygon points="217,629 176,656 115,654 81,622 99,586 155,573 208,592" fill="#2A1F2E"/>
+<polygon points="155,573 208,592 217,629 150,616" fill="#4A3036"/>
+<g class="beam"><polygon points="1134,292 1226,292 1320,654 1040,654" fill="url(#beam)"/><ellipse cx="1180" cy="654" rx="140" ry="16" fill="#4FF0D2" opacity=".35"/></g>
+<g transform="translate(1172,516)"><g class="lift"><g class="cow"><polygon points="-34,0 30,0 34,-26 -30,-28" fill="#F4EBDD"/><polygon points="-30,-28 -6,-28 -10,-8 -26,-4" fill="#2A1F2E"/><polygon points="8,-26 26,-24 22,-10 10,-12" fill="#2A1F2E"/><polygon points="30,-22 52,-30 56,-14 36,-8" fill="#F4EBDD"/><polygon points="48,-32 52,-40 55,-31" fill="#FFF3DC"/><polygon points="-28,0 -22,0 -24,18 -30,18" fill="#F4EBDD"/><polygon points="-6,0 0,0 -2,18 -8,18" fill="#F4EBDD"/><polygon points="14,0 20,0 18,18 12,18" fill="#F4EBDD"/><polygon points="26,0 32,0 30,18 24,18" fill="#F4EBDD"/></g></g></g>
+<g class="saucer"><g transform="rotate(-8 1180 262)"><polygon points="1132,256 1136,239 1146,225 1162,215 1180,212 1198,215 1214,225 1224,239 1228,256" fill="#4FF0D2" opacity=".85"/><polygon points="1300,262 1291,270 1265,278 1226,282 1180,284 1134,282 1095,278 1069,270 1060,262 1069,254 1095,246 1134,242 1180,240 1226,242 1265,246 1291,254" fill="#9AA3B2"/><polygon points="1060,262 1069,254 1095,246 1134,242 1180,240 1226,242 1265,246 1291,254 1300,262" fill="#6F7788"/><ellipse cx="1180" cy="280" rx="54" ry="8" fill="#8C5BFF"/><circle cx="1100" cy="274" r="6" fill="#4FF0D2" class="lt"/><circle cx="1140" cy="274" r="6" fill="#4FF0D2" class="lt"/><circle cx="1180" cy="274" r="6" fill="#4FF0D2" class="lt"/><circle cx="1220" cy="274" r="6" fill="#4FF0D2" class="lt"/><circle cx="1260" cy="274" r="6" fill="#4FF0D2" class="lt"/></g></g>
+</svg>
+<div class="ui">
+<div class="top"><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+<div class="head">
+<h1>Galactic<br> Gauch<span class="o">o<svg viewBox="-60 -30 120 50" aria-hidden="true"><polygon points="-22,-6 -16,-20 0,-26 16,-20 22,-6" fill="#4FF0D2"/><polygon points="-56,0 -40,-8 0,-11 40,-8 56,0 40,8 0,11 -40,8" fill="#9AA3B2" stroke="#1D1726" stroke-width="3"/><circle cx="-28" cy="2" r="4" fill="#4FF0D2"/><circle cx="0" cy="4" r="4" fill="#4FF0D2"/><circle cx="28" cy="2" r="4" fill="#4FF0D2"/></svg></span></h1>
+<p class="tag" id="tag">Gauchos contra alienígenas en la pampa. Hasta 3 contra 3, en tu navegador.</p>
+</div>
+<p class="note" id="note">Mock de diseño: no es el arte final.</p>
+</div>
+<script>
+{
+const T={es:{tag:"Gauchos contra alienígenas en la pampa. Hasta 3 contra 3, en tu navegador.",note:"Mock de diseño: no es el arte final.",scene:"Pampa al atardecer con un rancho, un ombú y un plato volador que levanta una vaca"},en:{tag:"Gauchos versus aliens on the pampa. Up to 3 versus 3, in your browser.",note:"Design mock: not the final art.",scene:"The pampa at sunset with a rancho, an ombú tree and a flying saucer lifting a cow"}};
+const set=l=>{const t=T[l];document.documentElement.lang=l;document.getElementById('tag').textContent=t.tag;document.getElementById('note').textContent=t.note;document.querySelector('.scene').setAttribute('aria-label',t.scene);document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));try{localStorage.setItem('gg-lang',l)}catch(e){}};
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.l)));
+let saved=null;try{saved=localStorage.getItem('gg-lang')}catch(e){}
+set(saved||((navigator.language||'es').startsWith('es')?'es':'en'));
+}
+</script>
+</body>
+</html>

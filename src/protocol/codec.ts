@@ -109,6 +109,11 @@ export function encodeSnapshot(snapshot: Snapshot, base?: Snapshot) {
   return finish()
 }
 
+export function snapshotTick(data: ArrayBuffer) {
+  if (data.byteLength > maxBytes) throw new RangeError('Oversized packet')
+  return new DataView(data).getUint32(0)
+}
+
 export function decodeSnapshot(data: ArrayBuffer, history: ReadonlyMap<number, Snapshot> = new Map()): Snapshot {
   const { get, remaining } = reader(data)
   const tick = get()

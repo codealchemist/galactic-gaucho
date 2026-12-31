@@ -2,7 +2,7 @@ import { balance, step, type World } from '../../sim/world'
 import type { Input } from '../../shared/input'
 import type { Transport } from '../../protocol/transport'
 import {
-  decodeEvent, decodeInput, decodeSnapshot, encodeEvent, encodeInput, encodeSnapshot,
+  decodeEvent, decodeInput, decodeSnapshot, encodeEvent, encodeInput, encodeSnapshot, snapshotTick,
   protocolVersion, type Snapshot,
 } from '../../protocol/codec'
 
@@ -28,7 +28,7 @@ export function createHost(world: World, links: Transport[]) {
       } else if (peer.ready) {
         const packet = decodeInput(data)
         if (history.has(packet.ack)) peer.ack = Math.max(packet.ack, peer.ack)
-        // After an outage longer than the input window, resume at the client's clock.
+        // Inputs lost for longer than the window are too old to replay. Resume at the client's clock.
         const oldest = packet.inputs[0].tick
         if (!peer.queued.size && oldest > peer.consumed + balance.tickRate) peer.consumed = oldest - 1
         for (const input of packet.inputs) {
@@ -42,9 +42,14 @@ export function createHost(world: World, links: Transport[]) {
   })
   return function tick() {
     const inputs = peers.map(peer => {
-      // The two clocks can start together or the host can buffer commands.
-      // Only advance this client's input clock when the queue has work.
-      if (!peer.ready || !peer.queued.size) return
+      // Wait for the first command so a host that starts early can buffer it.
+      // After that, a short gap keeps the last command. Otherwise the clock stops,
+      // and the ticks still in flight never catch up.
+      if (!peer.ready) return
+      if (!peer.queued.size) {
+        if (!peer.last) return
+        return { ...peer.last, tick: ++peer.consumed, fire: undefined }
+      }
       const next = ++peer.consumed
       const input = peer.queued.get(next)
       peer.queued.delete(next)
@@ -89,8 +94,9 @@ export function createClient(world: World, id: number, link: Transport) {
       reload = decodeEvent(data).type === 'reload'
       return
     }
+    // An older delta can arrive after a newer snapshot has dropped its baseline.
+    if (snapshotTick(data) <= ack) return
     const snapshot = decodeSnapshot(data, history)
-    if (snapshot.tick <= ack) return
     remember(history, snapshot)
     ack = snapshot.tick
     for (const player of snapshot.players) {

@@ -3,7 +3,8 @@ import { createWorld, fixedLoop, type World } from '../src/sim/world'
 import { buttons } from '../src/shared/input'
 import { createHost, createClient } from '../src/client/net/match'
 import { simulatedLink } from '../src/protocol/transport'
-import { decodeEvent, decodeSnapshot, encodeEvent, encodeInput, protocolVersion } from '../src/protocol/codec'
+import { decodeEvent, decodeSnapshot, encodeEvent, encodeInput, encodeSnapshot, protocolVersion } from '../src/protocol/codec'
+import type { Transport } from '../src/protocol/transport'
 
 function distance(a: World['position'][number], b: World['position'][number]) {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
@@ -134,6 +135,95 @@ test('a client recovers after its inputs are lost for longer than the host input
   expect(distance(world.position[0], host.position[0])).toBeLessThan(1.5)
   host.physics.free()
   world.physics.free()
+})
+
+function manualLink() {
+  const ends: { receive: (message: ArrayBuffer | string) => void }[] = [{ receive() {} }, { receive() {} }]
+  function side(id: number): Transport {
+    const peer = ends[1 - id]
+    return {
+      sendUnreliable: data => peer.receive(data),
+      sendReliable: data => peer.receive(data),
+      onMessage: handler => { ends[id].receive = handler },
+      onClose: () => {},
+      close: () => {},
+    }
+  }
+  return { client: side(0), host: side(1) }
+}
+
+test('twelve lost input packets do not leave either player behind the host', async () => {
+  const host = await createWorld(2, 42)
+  const worlds = await Promise.all([createWorld(2, 42), createWorld(2, 42)])
+  const links = worlds.map((_, id) => simulatedLink({ latencyMs: 100, jitterMs: 0, loss: 0, seed: 1 + id }))
+  const sent = [0, 0]
+  const inputAck = [0, 0]
+  for (const [id, link] of links.entries()) {
+    const send = link.client.sendUnreliable.bind(link.client)
+    link.client.sendUnreliable = data => {
+      sent[id] += 1
+      // Packets 61–72 are 12 of 600, the same 2% lost in one burst.
+      if (sent[id] >= 61 && sent[id] <= 72) return
+      send(data)
+    }
+    const publish = link.host.sendUnreliable.bind(link.host)
+    link.host.sendUnreliable = data => {
+      inputAck[id] = new DataView(data).getUint32(4)
+      publish(data)
+    }
+  }
+  const advance = fixedLoop(createHost(host, links.map(link => link.host)))
+  const clients = worlds.map((world, id) => createClient(world, id, links[id].client))
+  const predictions = worlds.map(() => [] as World['position'])
+  try {
+    for (let frame = 1; frame <= 608; frame++) {
+      if (frame <= 600) clients.forEach((client, id) => {
+        client.move({
+          buttons: (frame <= 300) === (id === 0) ? buttons.forward : buttons.back,
+          yaw: 0, pitch: 0, renderTime: Math.round(frame * 1000 / 60),
+        })
+        predictions[id][frame] = worlds[id].position[id]
+      })
+      for (const link of links) link.advance(1000 / 60)
+      if (frame <= 8) continue
+      advance(1000 / 60)
+      for (const id of [0, 1]) {
+        expect(distance(predictions[id][host.tick], host.position[id])).toBeLessThanOrEqual(0.1)
+      }
+    }
+    expect(host.tick).toBe(600)
+    expect(inputAck).toEqual([600, 600])
+  } finally {
+    for (const world of [host, ...worlds]) world.physics.free()
+  }
+})
+
+test('a newer snapshot wins when an older delta arrives after its baseline is gone', async () => {
+  const world = await createWorld(1, 2)
+  const link = manualLink()
+  const client = createClient(world, 0, link.client)
+  const player = {
+    id: 0, x: 0, y: 910, z: 0, vx: 0, vy: 0, vz: -100, yaw: 15, pitch: 0, health: 125, status: 0,
+  }
+  const baseline = { tick: 52, ack: 40, players: [player] }
+  const newer = { tick: 176, ack: 170, players: [{ ...player, z: 2000 }] }
+  const older = { tick: 174, ack: 160, players: [{ ...player, z: 500 }] }
+  try {
+    link.host.sendUnreliable(encodeSnapshot(newer))
+    expect(client.acknowledged).toBe(176)
+    expect(world.position[0].z).toBe(2)
+    link.host.sendUnreliable(encodeSnapshot(older, baseline))
+    expect(client.acknowledged).toBe(176)
+    expect(world.position[0].z).toBe(2)
+    link.host.sendUnreliable(encodeSnapshot(
+      { tick: 178, ack: 172, players: [{ ...player, z: 3000 }] },
+      newer,
+    ))
+    expect(client.acknowledged).toBe(178)
+    expect(world.position[0].z).toBe(3)
+  } finally {
+    world.physics.free()
+  }
 })
 
 test('a player keeps its aim in snapshots while the host waits for inputs', async () => {

@@ -1,5 +1,6 @@
 {
   "name": "galactic-gaucho",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "overrides": {
@@ -38,6 +39,8 @@
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "e2e": "npm run build && playwright test",
-    "render-preview": "node tools/render-preview.mjs"
+    "render-preview": "node tools/render-preview.mjs",
+    "deploy": "netlify deploy --build --prod",
+    "deploy:draft": "netlify deploy --build"
   }
 }

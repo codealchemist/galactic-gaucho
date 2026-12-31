@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "tickRate": 60,
+  "snapshotRate": 30,
+  "maxPlayers": 6,
+  "health": [125, 100],
+  "speed": 6,
+  "radius": 0.35,
+  "halfHeight": 0.55,
+  "skin": 0.01,
+  "planeHalfSize": 100,
+  "planeDepth": 1,
+  "spawnSpacing": 4,
+  "spawnJitter": 1
+}
